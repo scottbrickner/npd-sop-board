@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPD SOP Manual · Brainstorm Board</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --soft:#eef1f5;
+  --accent:#9d2235; --accent-ink:#ffffff; --accent-soft:#f8e9ec; --focus:#1f6feb;
+  --s-unreviewed:#8a93a3; --s-exists:#2563eb; --s-needs_writing:#b45309; --s-varies:#7c3aed; --s-drafted:#0f766e; --s-final:#15803d;
+  --risk:#b91c1c; --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hidden{display:none!important}
+
+/* gate */
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;max-width:420px;width:100%}
+.gate-card h1{margin:0 0 4px;font-size:22px}
+.gate-card p{margin:0 0 18px;color:var(--muted)}
+label.f{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--risk);border-color:#f1c4c4}
+.btn.small{padding:4px 9px;font-size:13px}
+.err{color:var(--risk);font-weight:600;margin-top:10px;min-height:1.4em}
+
+/* app chrome */
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{font-size:17px;margin:0;margin-right:auto;display:flex;align-items:center;gap:8px}
+.role-pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.who{font-size:13px;color:var(--muted)}
+.phi{background:#fff7e6;border-bottom:1px solid #f3dfb5;color:#7a4b00;font-size:13px;padding:6px 16px}
+.meters{display:flex;gap:18px;padding:8px 16px 10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--soft)}
+.meter{min-width:190px;flex:1;max-width:320px}
+.meter .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600}
+.meter .track{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:3px}
+.meter .fill{height:100%;background:var(--accent);border-radius:999px;transition:width .3s}
+.filters{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap;align-items:center}
+.filters input[type=search]{max-width:240px}
+.filters select{width:auto;max-width:200px;padding:6px 8px}
+.chk{display:flex;align-items:center;gap:5px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 10px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+main{padding:14px 16px 60px}
+
+/* grid view */
+.grid-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.grid{display:grid;grid-template-columns:200px repeat(6,minmax(170px,1fr));min-width:1220px}
+.gh{position:sticky;top:0;background:var(--ink);color:#fff;font-weight:700;padding:8px 10px;font-size:13px;z-index:2}
+.gh.corner{left:0;z-index:3}
+.fn{position:sticky;left:0;z-index:1;background:#fafbfc;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:10px}
+.fn h3{margin:0 0 4px;font-size:14px}
+.fn p{margin:0;color:var(--muted);font-size:12px}
+.fn .fn-actions{margin-top:6px;display:flex;gap:6px}
+.cell{border-top:1px solid var(--line);border-left:1px solid var(--soft);padding:6px;min-height:96px;display:flex;flex-direction:column;gap:6px;position:relative}
+.cell.over{background:#eef4ff;outline:2px dashed var(--focus);outline-offset:-3px}
+.cell.na{background:repeating-linear-gradient(45deg,#f6f7f9,#f6f7f9 8px,#eceff3 8px,#eceff3 16px)}
+.cell .na-tag{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:4px}
+.cell-tools{display:flex;gap:4px;margin-top:auto;opacity:.55}
+.cell:hover .cell-tools,.cell:focus-within .cell-tools{opacity:1}
+.cell-tools button{border:1px dashed var(--line);background:transparent;border-radius:6px;font-size:12px;padding:2px 7px;color:var(--muted)}
+
+/* card chip */
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--s-unreviewed);background:#fff;border-radius:8px;padding:7px 8px;box-shadow:var(--shadow);font-size:13px}
+.card:hover{border-color:#c5ccd8}
+.card[draggable=true]{cursor:grab}
+.card.dragging{opacity:.4}
+.card .t{font-weight:600;line-height:1.3}
+.card .m{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;color:var(--muted);font-size:11.5px;align-items:center}
+.card .seed{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:4px;padding:0 5px}
+.risk{color:var(--risk);font-weight:800}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.card.dim{opacity:.25}
+
+/* list view */
+.acc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.acc>button.acc-h{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:#fafbfc;padding:12px 14px;font-weight:700;font-size:15px;text-align:left}
+.acc .acc-b{padding:8px 12px 12px}
+.cad-group h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.cad-group .cards{display:grid;gap:6px}
+.empty-note{font-size:12px;color:var(--muted);font-style:italic}
+
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(15,20,30,.45)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.dlg-h h2{margin:0;font-size:17px;margin-right:auto}
+.dlg-b{padding:14px 18px;overflow:auto}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;flex-wrap:wrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.row2{grid-template-columns:1fr}}
+.roles{display:flex;flex-wrap:wrap;gap:6px}
+.roles label{display:flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.sec{margin-top:18px;border-top:1px solid var(--soft);padding-top:12px}
+.sec h3{margin:0 0 8px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.chip button{border:0;background:transparent;padding:0 2px;font-weight:700}
+.comment{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0}
+.comment .by{font-size:12px;color:var(--muted)}
+.hist{font-size:12.5px;color:var(--muted);margin:4px 0}
+.hist b{color:var(--ink)}
+.note{background:#eef4ff;border:1px solid #c9dcff;color:#163e8a;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--soft);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:22px}
+table.mini{border-collapse:collapse;width:100%;font-size:12.5px}
+table.mini th,table.mini td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+table.mini th:first-child,table.mini td:first-child{text-align:left}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:var(--shadow);max-width:90vw;pointer-events:none}
+.toast.err{background:var(--risk)}
+.pick-list{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.pick-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--soft);background:#fff;padding:7px 10px}
+.pick-list button:hover{background:var(--soft)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 10px}
+@media (max-width:900px){ header.top{position:static} }
+@media (max-width:760px){ .bar h1{font-size:15px;width:100%} .meter{min-width:140px} .filters input[type=search]{max-width:none} }
+</style>
+</head>
+<body>
+
+<!-- ================= GATE ================= -->
+<section id="gate" aria-labelledby="gate-title">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <h1 id="gate-title">NPD SOP Manual</h1>
+    <p>Brainstorm board for the NPD team. Enter the team passcode and your name. Your name goes on everything you add or change.</p>
+    <label class="f" for="gCode">Passcode</label>
+    <input id="gCode" type="password" required autocomplete="current-password">
+    <label class="f" for="gName">Your name <span class="who">(first + last initial is fine)</span></label>
+    <input id="gName" type="text" maxlength="60" placeholder="e.g., Scott B.">
+    <div class="err" id="gErr" role="alert"></div>
+    <button class="btn primary" type="submit" style="width:100%;margin-top:6px">Enter board</button>
+    <p class="who" style="margin-top:14px">Process content only. Never enter patient identifiers (PHI).</p>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="bar">
+      <h1><span id="boardTitle">NPD SOP Manual · Brainstorm Board</span> <span class="role-pill" id="rolePill"></span></h1>
+      <span class="who" id="whoLbl"></span>
+      <button class="btn small primary" id="addCardBtn" type="button">+ How-to</button>
+      <button class="btn small" id="checkpointsBtn" type="button">Checkpoints</button>
+      <button class="btn small" id="historyBtn" type="button">History</button>
+      <button class="btn small" id="trashBtn" type="button">Trash</button>
+      <button class="btn small" id="helpBtn" type="button">How this works</button>
+      <button class="btn small" id="logoutBtn" type="button">Switch user</button>
+    </div>
+    <div class="phi" role="note"><b>Process content only.</b> Never enter patient names, MRNs or other identifiers on this board.</div>
+    <div class="meters" aria-label="Freeze readiness">
+      <div class="meter"><div class="lbl"><span>Cells covered (or N/A)</span><span id="mCovTxt"></span></div><div class="track"><div class="fill" id="mCov"></div></div></div>
+      <div class="meter"><div class="lbl"><span>How-tos with owner + status</span><span id="mOwnTxt"></span></div><div class="track"><div class="fill" id="mOwn"></div></div></div>
+      <div class="meter" id="voteMeter"><div class="lbl"><span>Your votes left</span><span id="mVoteTxt"></span></div><div class="track"><div class="fill" id="mVote"></div></div></div>
+      <span class="who" id="syncLbl" aria-live="polite"></span>
+    </div>
+    <div class="filters" role="search">
+      <label class="sr" for="fQ">Search</label>
+      <input id="fQ" type="search" placeholder="Search how-tos, tags, owners…">
+      <label class="sr" for="fStatus">Status</label>
+      <select id="fStatus"><option value="">All statuses</option></select>
+      <label class="sr" for="fRole">ANPD role</label>
+      <select id="fRole"><option value="">All ANPD roles</option></select>
+      <label class="sr" for="fOwner">Owner</label>
+      <select id="fOwner"><option value="">Any owner</option><option value="__none">No owner yet</option></select>
+      <label class="chk"><input type="checkbox" id="fRisk"> Risk/regulatory only</label>
+      <label class="chk"><input type="checkbox" id="fMine"> My cards</label>
+      <span style="margin-left:auto"></span>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="vGrid" aria-pressed="true">Grid</button>
+        <button type="button" id="vList" aria-pressed="false">List</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="legend" id="legend"></div>
+    <div id="gridView" class="grid-wrap"><div class="grid" id="grid"></div></div>
+    <div id="listView" class="hidden"></div>
+  </main>
+</div>
+
+<!-- card dialog -->
+<dialog id="cardDlg" aria-labelledby="cdTitle">
+  <form method="dialog" id="cardForm">
+    <div class="dlg-h"><h2 id="cdTitle">How-to</h2><button class="btn small" value="cancel" type="submit" aria-label="Close">✕</button></div>
+    <div class="dlg-b">
+      <div class="note hidden" id="cdStale"></div>
+      <label class="f" for="cTitle">How to… <span class="who">(one concrete task)</span></label>
+      <input id="cTitle" type="text" maxlength="200" required placeholder="e.g., Book a classroom for a skills day">
+      <label class="f" for="cDesc">What this how-to needs to cover</label>
+      <textarea id="cDesc" maxlength="6000" placeholder="Steps, contacts, gotchas, how it's done differently across the team…"></textarea>
+      <div class="row2">
+        <div><label class="f" for="cFn">Function</label><select id="cFn"></select></div>
+        <div><label class="f" for="cCad">How often</label><select id="cCad"></select></div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="cStatus">Status</label><select id="cStatus"></select></div>
+        <div><label class="f" for="cOwner">Owner <span class="who">(who will write it)</span></label><input id="cOwner" type="text" maxlength="60" list="ownerList"></div>
+      </div>
+      <datalist id="ownerList"></datalist>
+      <label class="f">ANPD practitioner role(s)</label>
+      <div class="roles" id="cRoles"></div>
+      <div class="row2">
+        <div><label class="f" for="cTags">Keywords <span class="who">(comma-separated)</span></label><input id="cTags" type="text" placeholder="healthstream, cerner, rooms"></div>
+        <div><label class="f">&nbsp;</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="cRisk"> <span><b class="risk">⚑ Risk / regulatory</b>: write this first, whatever the votes say</span></label></div>
+      </div>
+      <div class="who" id="cMeta" style="margin-top:10px"></div>
+
+      <div id="cExtra">
+        <div class="sec">
+          <h3>Votes</h3>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn small" type="button" id="cVoteBtn"></button>
+            <span class="who" id="cVoters"></span>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Linked how-tos</h3>
+          <div class="chips" id="cLinks"></div>
+          <div id="cLinkAdd" style="margin-top:8px">
+            <label class="sr" for="cLinkQ">Find a how-to to link</label>
+            <input id="cLinkQ" type="search" placeholder="Link to another how-to… (type to search)">
+            <div class="pick-list hidden" id="cLinkPick"></div>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Comments</h3>
+          <div id="cComments"></div>
+          <div id="cCommentAdd" style="display:flex;gap:8px;margin-top:8px">
+            <label class="sr" for="cCommentTxt">Add a comment</label>
+            <input id="cCommentTxt" type="text" maxlength="3000" placeholder="Add a comment…">
+            <button class="btn small" type="button" id="cCommentBtn">Post</button>
+          </div>
+        </div>
+        <div class="sec" id="cMergeSec">
+          <h3>Duplicate?</h3>
+          <p class="who" style="margin:0 0 6px">Merge another card <i>into this one</i>. Its votes, comments and links move here, and it goes to Trash.</p>
+          <label class="sr" for="cMergeQ">Find the duplicate</label>
+          <input id="cMergeQ" type="search" placeholder="Find the duplicate card…">
+          <div class="pick-list hidden" id="cMergePick"></div>
+        </div>
+        <div class="sec">
+          <h3>History</h3>
+          <div id="cHist"><span class="who">Loading…</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn danger" type="button" id="cDelete">Delete</button>
+      <span style="margin-right:auto"></span>
+      <button class="btn" value="cancel" type="submit">Close</button>
+      <button class="btn primary" type="button" id="cSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- generic panel dialog -->
+<dialog id="panelDlg" aria-labelledby="pTitle">
+  <div class="dlg-h"><h2 id="pTitle"></h2><button class="btn small" type="button" id="pClose" aria-label="Close">✕</button></div>
+  <div class="dlg-b" id="pBody"></div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
+<script>
+"use strict";
+/* ============ config ============ */
+const SB_URL = "https://ixzjhchfgicxgaqhmkku.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4empoY2hmZ2ljeGdhcWhta2t1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc1MDkxNTUsImV4cCI6MjEwMzA4NTE1NX0.xcxkBg77-yDrCIgJ9WER672DGeORiaPf0KXK7gcduKc";
+const POLL_MS = 6000;
+
+const CADENCES = [["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"],["quarterly","Quarterly"],["annual","Annual"],["as_needed","As needed"]];
+const CAD = Object.fromEntries(CADENCES);
+const STATUSES = [["unreviewed","Not reviewed"],["exists","SOP exists"],["needs_writing","Needs writing"],["varies","Done different ways"],["drafted","Drafted"],["final","Final"]];
+const STAT = Object.fromEntries(STATUSES);
+const ROLES = ["Learning facilitator","Change agent","Mentor","Leader","Champion for scientific inquiry","Partner for practice transitions","Advocate for the NPD specialty"];
+
+/* ============ state ============ */
+const S = { code:null, name:"", role:null, board:null, last:0, view:"grid", openCard:null, openCardStamp:null, polling:null, busy:false };
+
+/* ============ utils ============ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+function toast(msg, isErr){ const t=$("toast"); t.textContent=msg; t.className="toast"+(isErr?" err":""); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add("hidden"), isErr?5000:2500); }
+function fmtDate(s){ const d=new Date(s); return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+function fmtWhen(s){ const d=new Date(s); return d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+function sameName(a,b){ return (a||"").trim().toLowerCase() === (b||"").trim().toLowerCase(); }
+
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method:"POST",
+    headers:{ apikey:SB_KEY, Authorization:`Bearer ${SB_KEY}`, "Content-Type":"application/json" },
+    body: JSON.stringify(args||{})
+  });
+  const txt = await r.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+  if (!r.ok) {
+    const msg = (data && data.message) ? data.message : `Request failed (${r.status})`;
+    const e = new Error(msg); e.code = data && data.code; throw e;
+  }
+  return data;
+}
+const W = (fn, args) => rpc(fn, Object.assign({ p_code:S.code, p_actor:S.name }, args));
+
+async function act(promiseFn, okMsg){
+  if (S.busy) return;
+  S.busy = true;
+  try { const r = await promiseFn(); if (okMsg) toast(okMsg); await refresh(true); return r; }
+  catch(e){ toast(e.message, true); if (e.code === "28000") logout(); throw e; }
+  finally { S.busy = false; }
+}
+
+/* ============ derived ============ */
+function idx(){
+  const b = S.board;
+  const fnById = Object.fromEntries(b.functions.map(f=>[f.id,f]));
+  const cardById = Object.fromEntries(b.cards.map(c=>[c.id,c]));
+  const votes = {}; b.votes.forEach(v=>{ (votes[v.card_id] ||= []).push(v.voter); });
+  const comments = {}; b.comments.forEach(m=>{ (comments[m.card_id] ||= []).push(m); });
+  const links = {}; b.links.forEach(l=>{ (links[l.a] ||= []).push(l.b); (links[l.b] ||= []).push(l.a); });
+  const na = new Set(b.cell_marks.map(m=>m.function_id+"|"+m.cadence));
+  return { fnById, cardById, votes, comments, links, na };
+}
+function myVotesUsed(){ return S.board.votes.filter(v=>sameName(v.voter, S.name)).length; }
+function metrics(board){
+  const fns = board.functions, cards = board.cards;
+  const na = new Set(board.cell_marks.map(m=>m.function_id+"|"+m.cadence));
+  let covered = 0;
+  fns.forEach(f=>CADENCES.forEach(([k])=>{ if (na.has(f.id+"|"+k) || cards.some(c=>c.function_id===f.id && c.cadence===k)) covered++; }));
+  const totalCells = fns.length * CADENCES.length;
+  const owned = cards.filter(c=>c.owner && c.owner.trim() && c.status !== "unreviewed").length;
+  return { covered, totalCells, owned, total: cards.length };
+}
+function matches(c, I){
+  const q = $("fQ").value.trim().toLowerCase();
+  if (q) {
+    const hay = [c.title, c.description, c.owner, (c.tags||[]).join(" "), (c.anpd_roles||[]).join(" "), c.created_by].join(" ").toLowerCase();
+    if (!q.split(/\s+/).every(w=>hay.includes(w))) return false;
+  }
+  const st = $("fStatus").value; if (st && c.status !== st) return false;
+  const ro = $("fRole").value; if (ro && !(c.anpd_roles||[]).includes(ro)) return false;
+  const ow = $("fOwner").value;
+  if (ow === "__none" && c.owner && c.owner.trim()) return false;
+  if (ow && ow !== "__none" && !sameName(c.owner, ow)) return false;
+  if ($("fRisk").checked && !c.risk_flag) return false;
+  if ($("fMine").checked && !(sameName(c.owner,S.name) || sameName(c.created_by,S.name))) return false;
+  return true;
+}
+function filtersActive(){ return $("fQ").value.trim() || $("fStatus").value || $("fRole").value || $("fOwner").value || $("fRisk").checked || $("fMine").checked; }
+function sortCards(list, I){
+  return list.slice().sort((a,b)=> (b.risk_flag - a.risk_flag) || ((I.votes[b.id]||[]).length - (I.votes[a.id]||[]).length) || a.title.localeCompare(b.title));
+}
+
+/* ============ rendering ============ */
+function cardChip(c, I){
+  const v = (I.votes[c.id]||[]).length, m = (I.comments[c.id]||[]).length, l = (I.links[c.id]||[]).length;
+  const el = document.createElement("button");
+  el.type = "button"; el.className = "card"; el.dataset.id = c.id;
+  el.style.borderLeftColor = `var(--s-${c.status})`;
+  el.setAttribute("aria-label", `${c.title}. ${STAT[c.status]}${c.owner?`, owner ${c.owner}`:""}${c.risk_flag?", risk or regulatory":""}, ${v} votes`);
+  el.innerHTML = `<div class="t">${c.risk_flag?'<span class="risk" title="Risk / regulatory">⚑ </span>':""}${esc(c.title)}</div>
+    <div class="m"><span><span class="dot" style="background:var(--s-${c.status})"></span>${esc(STAT[c.status])}</span>
+    ${c.owner?`<span title="Owner">👤 ${esc(c.owner)}</span>`:""}
+    ${v?`<span title="Votes">▲ ${v}</span>`:""}${m?`<span title="Comments">💬 ${m}</span>`:""}${l?`<span title="Linked how-tos">🔗 ${l}</span>`:""}
+    ${c.is_seed?'<span class="seed" title="Starter card. Edit, merge or delete it">starter</span>':""}</div>`;
+  el.addEventListener("click", ()=>openCard(c.id));
+  if (S.role === "edit") {
+    el.draggable = true;
+    el.addEventListener("dragstart", e=>{ e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed="move"; el.classList.add("dragging"); });
+    el.addEventListener("dragend", ()=>el.classList.remove("dragging"));
+  }
+  return el;
+}
+
+function renderLegend(){
+  $("legend").innerHTML = STATUSES.map(([k,l])=>`<span><span class="dot" style="background:var(--s-${k})"></span>${esc(l)}</span>`).join("")
+    + `<span><b class="risk">⚑</b> Risk / regulatory</span><span>▲ votes · 💬 comments · 🔗 links</span>`;
+}
+
+function renderGrid(I){
+  const g = $("grid"); g.innerHTML = "";
+  const corner = document.createElement("div"); corner.className="gh corner"; corner.textContent="Function ↓ / How often →"; g.appendChild(corner);
+  CADENCES.forEach(([,l])=>{ const h=document.createElement("div"); h.className="gh"; h.textContent=l; g.appendChild(h); });
+  const active = filtersActive();
+  S.board.functions.forEach(f=>{
+    const fn = document.createElement("div"); fn.className="fn";
+    const n = S.board.cards.filter(c=>c.function_id===f.id).length;
+    fn.innerHTML = `<h3>${esc(f.name)}</h3><p>${esc(f.description)}</p><p style="margin-top:4px"><b>${n}</b> how-to${n===1?"":"s"}</p>`;
+    if (S.role==="edit") {
+      const a = document.createElement("div"); a.className="fn-actions";
+      a.innerHTML = `<button class="btn small" type="button">Edit row</button>`;
+      a.firstChild.addEventListener("click", ()=>editFunction(f));
+      fn.appendChild(a);
+    }
+    g.appendChild(fn);
+    CADENCES.forEach(([k,l])=>{
+      const cell = document.createElement("div"); cell.className="cell";
+      cell.setAttribute("role","group"); cell.setAttribute("aria-label", `${f.name}, ${l}`);
+      const isNA = I.na.has(f.id+"|"+k);
+      const list = sortCards(S.board.cards.filter(c=>c.function_id===f.id && c.cadence===k), I);
+      if (isNA && !list.length) { cell.classList.add("na"); cell.insertAdjacentHTML("beforeend", `<div class="na-tag">N/A for this function</div>`); }
+      list.forEach(c=>{ const ch = cardChip(c, I); if (active && !matches(c,I)) ch.classList.add("dim"); cell.appendChild(ch); });
+      if (S.role==="edit") {
+        const tools = document.createElement("div"); tools.className="cell-tools";
+        tools.innerHTML = `<button type="button" aria-label="Add how-to to ${esc(f.name)}, ${esc(l)}">+ add</button>` + (list.length ? "" : `<button type="button">${isNA?"Clear N/A":"Mark N/A"}</button>`);
+        tools.children[0].addEventListener("click", ()=>openCard(null, {function_id:f.id, cadence:k}));
+        if (tools.children[1]) tools.children[1].addEventListener("click", ()=>act(()=>W("sop_toggle_na",{p_function:f.id,p_cadence:k})));
+        cell.appendChild(tools);
+        cell.addEventListener("dragover", e=>{ e.preventDefault(); cell.classList.add("over"); });
+        cell.addEventListener("dragleave", ()=>cell.classList.remove("over"));
+        cell.addEventListener("drop", e=>{
+          e.preventDefault(); cell.classList.remove("over");
+          const id = e.dataTransfer.getData("text/plain"); const c = I.cardById[id];
+          if (!c || (c.function_id===f.id && c.cadence===k)) return;
+          c.function_id = f.id; c.cadence = k; render();
+          act(()=>W("sop_move_card",{p_id:id,p_function:f.id,p_cadence:k}), "Moved");
+        });
+      }
+      g.appendChild(cell);
+    });
+  });
+  if (S.role==="edit") {
+    const add = document.createElement("div"); add.style.gridColumn="1 / -1"; add.style.padding="10px"; add.style.borderTop="1px solid var(--line)";
+    add.innerHTML = `<button class="btn small" type="button">+ Add a function row</button>`;
+    add.firstChild.addEventListener("click", ()=>editFunction(null));
+    g.appendChild(add);
+  }
+}
+
+function renderList(I){
+  const wrap = $("listView"); wrap.innerHTML = "";
+  const openSet = renderList.open ||= new Set();
+  S.board.functions.forEach(f=>{
+    const all = S.board.cards.filter(c=>c.function_id===f.id);
+    const shown = all.filter(c=>matches(c,I));
+    const acc = document.createElement("section"); acc.className="acc";
+    const isOpen = openSet.has(f.id) || filtersActive();
+    acc.innerHTML = `<button class="acc-h" type="button" aria-expanded="${isOpen}"><span>${esc(f.name)}</span><span class="who">${filtersActive()?`${shown.length} of `:""}${all.length} ▾</span></button><div class="acc-b ${isOpen?"":"hidden"}"></div>`;
+    const body = acc.querySelector(".acc-b");
+    acc.querySelector(".acc-h").addEventListener("click", ()=>{ openSet.has(f.id)?openSet.delete(f.id):openSet.add(f.id); renderList(I); });
+    if (isOpen) {
+      CADENCES.forEach(([k,l])=>{
+        const list = sortCards(shown.filter(c=>c.cadence===k), I);
+        const isNA = I.na.has(f.id+"|"+k);
+        const grp = document.createElement("div"); grp.className="cad-group";
+        grp.innerHTML = `<h4>${esc(l)}${isNA?" · N/A":""}</h4><div class="cards"></div>`;
+        const cs = grp.querySelector(".cards");
+        list.forEach(c=>cs.appendChild(cardChip(c,I)));
+        if (!list.length) cs.innerHTML = `<span class="empty-note">${isNA?"Marked not applicable":"Nothing here yet"}</span>`;
+        if (S.role==="edit") {
+          const b = document.createElement("button"); b.type="button"; b.className="btn small"; b.style.justifySelf="start"; b.textContent="+ add here";
+          b.addEventListener("click", ()=>openCard(null,{function_id:f.id,cadence:k})); cs.appendChild(b);
+        }
+        body.appendChild(grp);
+      });
+    }
+    wrap.appendChild(acc);
+  });
+}
+
+function renderMeters(){
+  const m = metrics(S.board);
+  const covPct = m.totalCells ? Math.round(100*m.covered/m.totalCells) : 0;
+  const ownPct = m.total ? Math.round(100*m.owned/m.total) : 0;
+  $("mCov").style.width = covPct+"%"; $("mCovTxt").textContent = `${m.covered}/${m.totalCells} · ${covPct}%`;
+  $("mOwn").style.width = ownPct+"%"; $("mOwnTxt").textContent = `${m.owned}/${m.total} · ${ownPct}%`;
+  const cap = S.board.votes_per_person, used = myVotesUsed(), left = Math.max(0, cap-used);
+  $("mVote").style.width = (cap?100*left/cap:0)+"%"; $("mVoteTxt").textContent = S.role==="edit" ? `${left} of ${cap}` : "view only";
+}
+
+function renderFilters(){
+  const owners = [...new Set(S.board.cards.map(c=>(c.owner||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const fo = $("fOwner"), cur = fo.value;
+  fo.innerHTML = `<option value="">Any owner</option><option value="__none">No owner yet</option>` + owners.map(o=>`<option>${esc(o)}</option>`).join("");
+  fo.value = cur;
+  $("ownerList").innerHTML = owners.map(o=>`<option value="${esc(o)}">`).join("");
+}
+
+function render(){
+  if (!S.board) return;
+  const I = idx();
+  $("boardTitle").textContent = S.board.title;
+  renderMeters(); renderFilters();
+  if (S.view === "grid") renderGrid(I); else renderList(I);
+}
+
+/* ============ data ============ */
+async function refresh(force){
+  try {
+    if (!force) {
+      const last = await rpc("sop_last_change",{p_code:S.code});
+      if (last === S.last && S.board) { setSync(); return; }
+    }
+    const b = await rpc("sop_board_state",{p_code:S.code});
+    S.board = b; S.last = b.last_change; S.role = b.role;
+    render(); setSync();
+    if (S.openCard && S.openCardStamp) {
+      const c = S.board.cards.find(x=>x.id===S.openCard);
+      const note = $("cdStale");
+      if (!c) { note.textContent = "Someone just deleted or merged this card."; note.classList.remove("hidden"); }
+      else if (c.updated_at !== S.openCardStamp && !sameName(c.updated_by, S.name)) {
+        note.textContent = `${c.updated_by} just changed this card. Close and reopen to see their version before saving.`; note.classList.remove("hidden");
+      }
+      refreshCardExtras();
+    }
+  } catch(e) {
+    $("syncLbl").textContent = "⚠ Offline. Retrying…";
+    if (e.code === "28000") { toast("Passcode changed. Please sign in again.", true); logout(); }
+  }
+}
+function setSync(){ $("syncLbl").textContent = "Live · synced " + new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+function startPolling(){
+  stopPolling();
+  S.polling = setInterval(()=>{ if (!document.hidden) refresh(false); }, POLL_MS);
+}
+function stopPolling(){ if (S.polling) clearInterval(S.polling); S.polling=null; }
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && S.code) refresh(false); });
+
+/* ============ card dialog ============ */
+function fillSelect(sel, pairs){ sel.innerHTML = pairs.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join(""); }
+
+function openCard(id, preset){
+  const I = idx();
+  const c = id ? I.cardById[id] : null;
+  const ro = S.role !== "edit";
+  S.openCard = id; S.openCardStamp = c ? c.updated_at : null;
+  $("cdStale").classList.add("hidden");
+  $("cdTitle").textContent = c ? (ro ? "How-to" : "Edit how-to") : "New how-to";
+  fillSelect($("cFn"), S.board.functions.map(f=>[f.id,f.name]));
+  fillSelect($("cCad"), CADENCES);
+  fillSelect($("cStatus"), STATUSES);
+  $("cTitle").value = c ? c.title : "";
+  $("cDesc").value = c ? c.description : "";
+  $("cFn").value = c ? (c.function_id||"") : (preset?.function_id || S.board.functions[0]?.id || "");
+  $("cCad").value = c ? c.cadence : (preset?.cadence || "as_needed");
+  $("cStatus").value = c ? c.status : "needs_writing";
+  $("cOwner").value = c ? c.owner : "";
+  $("cTags").value = c ? (c.tags||[]).join(", ") : "";
+  $("cRisk").checked = c ? !!c.risk_flag : false;
+  $("cRoles").innerHTML = ROLES.map((r,i)=>`<label><input type="checkbox" value="${esc(r)}" id="role${i}" ${c && (c.anpd_roles||[]).includes(r) ? "checked":""}> ${esc(r)}</label>`).join("");
+  $("cMeta").textContent = c ? `Added by ${c.created_by} · ${fmtDate(c.created_at)} · last edit ${c.updated_by} ${fmtWhen(c.updated_at)}${c.is_seed?" · starter card: edit, merge or delete it":""}` : "";
+  $("cardForm").querySelectorAll("input,textarea,select").forEach(el=>{ if (!["cLinkQ","cMergeQ","cCommentTxt"].includes(el.id)) el.disabled = ro; });
+  $("cSave").classList.toggle("hidden", ro);
+  $("cDelete").classList.toggle("hidden", ro || !c);
+  $("cExtra").classList.toggle("hidden", !c);
+  $("cLinkAdd").classList.toggle("hidden", ro);
+  $("cCommentAdd").classList.toggle("hidden", ro);
+  $("cMergeSec").classList.toggle("hidden", ro);
+  $("cLinkQ").value = ""; $("cMergeQ").value = ""; $("cCommentTxt").value="";
+  $("cLinkPick").classList.add("hidden"); $("cMergePick").classList.add("hidden");
+  if (c) { refreshCardExtras(); loadCardHistory(c.id); }
+  $("cardDlg").showModal();
+  setTimeout(()=>$("cTitle").focus(), 30);
+}
+$("cardDlg").addEventListener("close", ()=>{ S.openCard=null; S.openCardStamp=null; });
+
+function refreshCardExtras(){
+  const id = S.openCard; if (!id) return;
+  const I = idx(); const c = I.cardById[id]; if (!c) return;
+  const voters = I.votes[id] || [];
+  const mine = voters.some(v=>sameName(v,S.name));
+  const vb = $("cVoteBtn");
+  vb.textContent = mine ? `▲ Voted (${voters.length}): remove my vote` : `▲ Vote (${voters.length})`;
+  vb.classList.toggle("primary", mine);
+  vb.disabled = S.role !== "edit";
+  $("cVoters").textContent = voters.length ? "Votes from: " + voters.join(", ") : "No votes yet";
+  const links = (I.links[id]||[]).map(x=>I.cardById[x]).filter(Boolean);
+  $("cLinks").innerHTML = links.length ? "" : `<span class="who">No links yet</span>`;
+  links.forEach(l=>{
+    const ch = document.createElement("span"); ch.className="chip";
+    ch.innerHTML = `<a href="#" data-open="${l.id}">${esc(l.title)}</a>` + (S.role==="edit" ? `<button type="button" aria-label="Unlink ${esc(l.title)}">×</button>` : "");
+    ch.querySelector("a").addEventListener("click", e=>{ e.preventDefault(); $("cardDlg").close(); openCard(l.id); });
+    const x = ch.querySelector("button"); if (x) x.addEventListener("click", ()=>act(()=>W("sop_toggle_link",{p_a:id,p_b:l.id}),"Unlinked"));
+    $("cLinks").appendChild(ch);
+  });
+  const cm = I.comments[id] || [];
+  $("cComments").innerHTML = cm.length ? cm.map(m=>`<div class="comment"><div class="by"><b>${esc(m.author)}</b> · ${fmtWhen(m.created_at)} ${S.role==="edit"&&sameName(m.author,S.name)?`<button class="btn small" type="button" data-del="${m.id}" style="padding:0 6px;margin-left:6px">delete</button>`:""}</div><div>${esc(m.body)}</div></div>`).join("") : `<span class="who">No comments yet</span>`;
+  $("cComments").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>act(()=>W("sop_delete_comment",{p_id:b.dataset.del}),"Comment deleted")));
+}
+async function loadCardHistory(id){
+  try {
+    const h = await rpc("sop_history",{p_code:S.code,p_card:id,p_limit:40});
+    if (S.openCard !== id) return;
+    $("cHist").innerHTML = h.length ? h.map(x=>`<div class="hist">${fmtWhen(x.at)} · <b>${esc(x.actor)}</b>: ${esc(x.summary)}</div>`).join("") : `<span class="who">No changes yet${idx().cardById[id]?.is_seed?" (starter card)":""}</span>`;
+  } catch(e){ $("cHist").textContent = "Couldn't load history."; }
+}
+
+function picker(inputId, listId, onPick){
+  const inp = $(inputId), list = $(listId);
+  inp.addEventListener("input", ()=>{
+    const q = inp.value.trim().toLowerCase();
+    if (!q) { list.classList.add("hidden"); return; }
+    const I = idx();
+    const hits = S.board.cards.filter(c=>c.id!==S.openCard && c.title.toLowerCase().includes(q)).slice(0,12);
+    list.innerHTML = hits.length ? "" : `<div class="who" style="padding:8px">No matches</div>`;
+    hits.forEach(c=>{
+      const b = document.createElement("button"); b.type="button";
+      b.innerHTML = `${esc(c.title)} <span class="who">· ${esc(I.fnById[c.function_id]?.name||"")} / ${esc(CAD[c.cadence])}</span>`;
+      b.addEventListener("click", ()=>{ list.classList.add("hidden"); inp.value=""; onPick(c); });
+      list.appendChild(b);
+    });
+    list.classList.remove("hidden");
+  });
+}
+picker("cLinkQ","cLinkPick", c=>act(()=>W("sop_toggle_link",{p_a:S.openCard,p_b:c.id}),"Linked"));
+picker("cMergeQ","cMergePick", c=>{
+  const keep = idx().cardById[S.openCard];
+  if (!confirmBox(`Merge "${c.title}" INTO "${keep.title}"?\n\nIts votes, comments and links move here, its notes get added to this card's description, and it goes to Trash (restorable).`)) return;
+  act(()=>W("sop_merge_cards",{p_keep:S.openCard,p_dupe:c.id}),"Merged").then(()=>{ S.openCardStamp = idx().cardById[S.openCard]?.updated_at; $("cDesc").value = idx().cardById[S.openCard]?.description || $("cDesc").value; loadCardHistory(S.openCard); });
+});
+function confirmBox(msg){ return window.confirm(msg); }
+
+$("cVoteBtn").addEventListener("click", ()=>act(()=>W("sop_toggle_vote",{p_card:S.openCard})));
+$("cCommentBtn").addEventListener("click", postComment);
+$("cCommentTxt").addEventListener("keydown", e=>{ if (e.key==="Enter"){ e.preventDefault(); postComment(); }});
+function postComment(){
+  const t = $("cCommentTxt").value.trim(); if (!t) return;
+  act(()=>W("sop_add_comment",{p_card:S.openCard,p_body:t}),"Posted").then(()=>{ $("cCommentTxt").value=""; loadCardHistory(S.openCard); });
+}
+$("cSave").addEventListener("click", async ()=>{
+  const title = $("cTitle").value.trim();
+  if (!title) { $("cTitle").focus(); toast("Give the how-to a title", true); return; }
+  const card = {
+    title, description: $("cDesc").value, function_id: $("cFn").value, cadence: $("cCad").value,
+    status: $("cStatus").value, owner: $("cOwner").value.trim(), risk_flag: $("cRisk").checked,
+    tags: $("cTags").value.split(",").map(s=>s.trim()).filter(Boolean),
+    anpd_roles: [...$("cRoles").querySelectorAll("input:checked")].map(i=>i.value)
+  };
+  if (S.openCard) card.id = S.openCard;
+  try { await act(()=>W("sop_save_card",{p_card:card}), S.openCard?"Saved":"Added"); $("cardDlg").close(); } catch {}
+});
+$("cDelete").addEventListener("click", ()=>{
+  const c = idx().cardById[S.openCard]; if (!c) return;
+  if (!confirmBox(`Delete "${c.title}"? It goes to Trash and can be restored.`)) return;
+  act(()=>W("sop_delete_card",{p_id:c.id}),"Moved to Trash").then(()=>$("cardDlg").close());
+});
+
+/* ============ function rows ============ */
+function editFunction(f){
+  openPanel(f ? "Edit function row" : "Add a function row", `
+    <label class="f" for="fnName">Name</label><input id="fnName" type="text" maxlength="120" value="${esc(f?.name||"")}">
+    <label class="f" for="fnDesc">Short description</label><input id="fnDesc" type="text" maxlength="300" value="${esc(f?.description||"")}">
+    <label class="f" for="fnSort">Order <span class="who">(lower = higher on the board)</span></label><input id="fnSort" type="text" inputmode="numeric" value="${esc(f?.sort ?? "")}">
+    <div style="display:flex;gap:8px;margin-top:14px">
+      ${f?`<button class="btn danger" type="button" id="fnDel">Remove row</button>`:""}<span style="margin-left:auto"></span>
+      <button class="btn primary" type="button" id="fnSave">Save</button></div>`);
+  $("fnSave").addEventListener("click", ()=>{
+    const name = $("fnName").value.trim(); if (!name) return toast("Name the row", true);
+    const p = { name, description: $("fnDesc").value.trim() }; if (f) p.id = f.id;
+    const so = parseInt($("fnSort").value,10); if (!isNaN(so)) p.sort = so;
+    act(()=>W("sop_save_function",{p_fn:p}),"Saved").then(closePanel);
+  });
+  if (f) $("fnDel").addEventListener("click", ()=>{ if (confirmBox(`Remove the "${f.name}" row? (Only works when it has no cards.)`)) act(()=>W("sop_delete_function",{p_id:f.id}),"Row removed").then(closePanel); });
+}
+
+/* ============ panels ============ */
+function openPanel(title, html){ $("pTitle").textContent = title; $("pBody").innerHTML = html; if (!$("panelDlg").open) $("panelDlg").showModal(); }
+function closePanel(){ if ($("panelDlg").open) $("panelDlg").close(); }
+$("pClose").addEventListener("click", closePanel);
+
+$("historyBtn").addEventListener("click", async ()=>{
+  openPanel("Board history", `<span class="who">Loading…</span>`);
+  try {
+    const h = await rpc("sop_history",{p_code:S.code,p_limit:200});
+    $("pBody").innerHTML = h.length ? h.map(x=>`<div class="hist">${fmtWhen(x.at)} · <b>${esc(x.actor)}</b>: ${esc(x.summary)}</div>`).join("") : `<span class="who">Nothing yet. Be the first.</span>`;
+  } catch(e){ $("pBody").textContent = e.message; }
+});
+
+$("trashBtn").addEventListener("click", ()=>{
+  const t = S.board.trash || [];
+  openPanel("Trash (last 60 days)", t.length ? t.map(x=>`<div class="hist" style="display:flex;gap:8px;align-items:center"><span style="flex:1"><b>${esc(x.title)}</b> · ${x.merged_into?"merged":"deleted"} by ${esc(x.deleted_by)} ${fmtWhen(x.deleted_at)}</span><button class="btn small" type="button" data-r="${x.id}">Restore</button></div>`).join("") : `<span class="who">Trash is empty.</span>`);
+  $("pBody").querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click", ()=>act(()=>W("sop_restore_card",{p_id:b.dataset.r}),"Restored").then(()=>$("trashBtn").click())));
+});
+
+$("helpBtn").addEventListener("click", ()=>openPanel("How this board works", `
+  <p><b>One card = one concrete how-to</b> ("Build a checklist in HealthStream", "Book a classroom"). Rows are NPD functions; columns are how often it happens.</p>
+  <ul>
+    <li><b>Add:</b> “+ How-to” or the “+ add” in any cell. <b>Move:</b> drag a card to another cell (or change it in the card).</li>
+    <li><b>Starter cards</b> were seeded so we're not staring at a blank grid. Edit, merge or delete them freely.</li>
+    <li><b>Status:</b> <i>SOP exists</i> · <i>Needs writing</i> · <i>Done different ways</i> (great discussion fodder) · <i>Drafted</i> · <i>Final</i>.</li>
+    <li><b>Owner</b> = who will write it. <b>⚑ Risk / regulatory</b> cards get written first, whatever the votes say.</li>
+    <li><b>Votes:</b> ${S.board.votes_per_person} each. Spend them on what would help the team most. Remove one to move it.</li>
+    <li><b>Links</b> connect related how-tos. <b>Merge</b> folds a duplicate into the card you have open.</li>
+    <li><b>Mark N/A</b> on an empty cell when nothing happens at that frequency. It counts toward coverage.</li>
+    <li><b>Checkpoints</b> freeze a dated snapshot for review with Gina, with PowerPoint and CSV export.</li>
+    <li>Everything is logged in <b>History</b>; deletes go to <b>Trash</b> and can be restored.</li>
+  </ul>
+  <p><b>Ready to freeze when:</b> every cell is covered or N/A, every card has an owner and a status, and the team has reviewed the list together.</p>
+  <p class="who">Process content only: never enter patient identifiers.</p>`));
+
+$("checkpointsBtn").addEventListener("click", renderCheckpoints);
+function renderCheckpoints(){
+  const cps = S.board.checkpoints || [];
+  openPanel("Checkpoints", `
+    <p class="who" style="margin-top:0">A checkpoint freezes a dated copy of the board for review with Gina. The live board keeps going.</p>
+    ${S.role==="edit"?`<div style="display:grid;gap:8px;grid-template-columns:1fr auto;align-items:end">
+      <div><label class="f" for="cpLabel">Label</label><input id="cpLabel" type="text" maxlength="120" placeholder="e.g., Check-in #1 with Gina"></div>
+      <button class="btn primary" type="button" id="cpSave">Save checkpoint</button></div>
+      <label class="f" for="cpNotes">Notes for the review <span class="who">(optional)</span></label><input id="cpNotes" type="text" maxlength="500">`:""}
+    <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap">
+      <button class="btn small" type="button" id="expLivePptx">Export live board → PowerPoint</button>
+      <button class="btn small" type="button" id="expLiveCsv">Export live board → CSV</button>
+    </div>
+    <h3 style="font-size:14px">Saved checkpoints</h3>
+    ${cps.length ? cps.map(k=>`<div class="hist" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1"><b>${esc(k.label)}</b> · ${fmtWhen(k.created_at)} · ${esc(k.created_by)}${k.notes?`<br>${esc(k.notes)}`:""}</span>
+      <button class="btn small" type="button" data-sum="${k.id}">Summary</button><button class="btn small" type="button" data-ppt="${k.id}">PowerPoint</button><button class="btn small" type="button" data-csv="${k.id}">CSV</button></div>`).join("") : `<span class="who">None yet.</span>`}`);
+  if ($("cpSave")) $("cpSave").addEventListener("click", ()=>{
+    const label = $("cpLabel").value.trim() || `Checkpoint ${new Date().toLocaleDateString()}`;
+    act(()=>W("sop_create_checkpoint",{p_label:label,p_notes:$("cpNotes").value.trim()}),"Checkpoint saved").then(renderCheckpoints);
+  });
+  $("expLivePptx").addEventListener("click", ()=>exportPptx(S.board, {label:"Live board", created_at:new Date().toISOString(), created_by:S.name}));
+  $("expLiveCsv").addEventListener("click", ()=>exportCsv(S.board, "live"));
+  $("pBody").querySelectorAll("[data-sum],[data-ppt],[data-csv]").forEach(b=>b.addEventListener("click", async ()=>{
+    const id = b.dataset.sum || b.dataset.ppt || b.dataset.csv;
+    try {
+      const cp = await rpc("sop_get_checkpoint",{p_code:S.code,p_id:id});
+      if (b.dataset.sum) showSummary(cp);
+      else if (b.dataset.ppt) exportPptx(cp.snapshot, cp);
+      else exportCsv(cp.snapshot, cp.label);
+    } catch(e){ toast(e.message, true); }
+  }));
+}
+
+/* ============ analysis for checkpoints ============ */
+function analyze(board){
+  const m = metrics(board);
+  const votes = {}; board.votes.forEach(v=>{ votes[v.card_id]=(votes[v.card_id]||0)+1; });
+  const fnName = Object.fromEntries(board.functions.map(f=>[f.id,f.name]));
+  const na = new Set(board.cell_marks.map(x=>x.function_id+"|"+x.cadence));
+  const byStatus = Object.fromEntries(STATUSES.map(([k])=>[k, board.cards.filter(c=>c.status===k).length]));
+  const heat = board.functions.map(f=>({ name:f.name, cells: CADENCES.map(([k])=>{ const n = board.cards.filter(c=>c.function_id===f.id&&c.cadence===k).length; return n ? String(n) : (na.has(f.id+"|"+k) ? "N/A" : "–"); }) }));
+  const gaps = []; board.functions.forEach(f=>CADENCES.forEach(([k,l])=>{ if (!na.has(f.id+"|"+k) && !board.cards.some(c=>c.function_id===f.id&&c.cadence===k)) gaps.push(`${f.name} / ${l}`); }));
+  const top = board.cards.slice().sort((a,b)=>(votes[b.id]||0)-(votes[a.id]||0)).filter(c=>votes[c.id]).slice(0,10);
+  const risk = board.cards.filter(c=>c.risk_flag);
+  const varies = board.cards.filter(c=>c.status==="varies");
+  const unowned = board.cards.filter(c=>!c.owner || !c.owner.trim());
+  return { m, votes, fnName, byStatus, heat, gaps, top, risk, varies, unowned };
+}
+function showSummary(cp){
+  const A = analyze(cp.snapshot);
+  const pct = (a,b)=> b ? Math.round(100*a/b) : 0;
+  openPanel(`Checkpoint: ${cp.label}`, `
+    <p class="who" style="margin-top:0">${fmtWhen(cp.created_at)} · saved by ${esc(cp.created_by)}${cp.notes?` · ${esc(cp.notes)}`:""}</p>
+    <div class="statgrid">
+      <div class="stat"><b>${A.m.total}</b>how-tos</div>
+      <div class="stat"><b>${pct(A.m.covered,A.m.totalCells)}%</b>cells covered</div>
+      <div class="stat"><b>${pct(A.m.owned,A.m.total)}%</b>owned + status</div>
+      <div class="stat"><b>${A.risk.length}</b>risk / regulatory</div>
+      <div class="stat"><b>${A.varies.length}</b>done different ways</div>
+    </div>
+    <table class="mini"><thead><tr><th>Function</th>${CADENCES.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead>
+    <tbody>${A.heat.map(r=>`<tr><td>${esc(r.name)}</td>${r.cells.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <div class="sec"><h3>Top voted</h3>${A.top.length?`<ol>${A.top.map(c=>`<li>${esc(c.title)} <span class="who">(${A.votes[c.id]})</span></li>`).join("")}</ol>`:`<span class="who">No votes yet</span>`}</div>
+    <div class="sec"><h3>Gaps (empty, not N/A)</h3>${A.gaps.length?esc(A.gaps.join(" · ")):`<span class="who">None</span>`}</div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="sumPpt" type="button">Export PowerPoint</button><button class="btn" id="sumBack" type="button">Back</button></div>`);
+  $("sumPpt").addEventListener("click", ()=>exportPptx(cp.snapshot, cp));
+  $("sumBack").addEventListener("click", renderCheckpoints);
+}
+
+/* ============ exports ============ */
+function exportCsv(board, label){
+  const A = analyze(board);
+  const cols = ["Function","How often","How-to","Status","Owner","Risk/regulatory","Votes","ANPD roles","Keywords","Description","Added by"];
+  const q = (v)=> `"${String(v??"").replace(/"/g,'""')}"`;
+  const rows = board.cards.slice().sort((a,b)=>(A.fnName[a.function_id]||"").localeCompare(A.fnName[b.function_id]||"") || CADENCES.findIndex(x=>x[0]===a.cadence)-CADENCES.findIndex(x=>x[0]===b.cadence))
+    .map(c=>[A.fnName[c.function_id]||"", CAD[c.cadence], c.title, STAT[c.status], c.owner, c.risk_flag?"Yes":"", A.votes[c.id]||0, (c.anpd_roles||[]).join("; "), (c.tags||[]).join("; "), c.description, c.created_by].map(q).join(","));
+  const blob = new Blob(["﻿"+[cols.map(q).join(","), ...rows].join("\r\n")], {type:"text/csv;charset=utf-8"});
+  download(blob, `npd-sop-board-${slug(label)}.csv`);
+}
+function slug(s){ return String(s||"export").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50) || "export"; }
+function download(blob, name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500); }
+
+function exportPptx(board, cp){
+  if (!window.PptxGenJS) { toast("PowerPoint export is still loading. Try again in a moment.", true); return; }
+  const A = analyze(board);
+  const p = new PptxGenJS(); p.layout = "LAYOUT_WIDE"; p.title = `NPD SOP Manual: ${cp.label}`;
+  const INK="1D2433", MUTED="5B6475", ACC="9D2235", LINE="DFE3EA";
+  const head = (s, t, sub)=>{ s.addShape(p.ShapeType.rect,{x:0,y:0,w:13.33,h:0.12,fill:{color:ACC}}); s.addText(t,{x:0.5,y:0.3,w:12.3,h:0.6,fontSize:26,bold:true,color:INK,fontFace:"Segoe UI"}); if (sub) s.addText(sub,{x:0.5,y:0.88,w:12.3,h:0.35,fontSize:13,color:MUTED,fontFace:"Segoe UI"}); };
+  const pct=(a,b)=> b?Math.round(100*a/b):0;
+  const date = new Date(cp.created_at).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+
+  let s = p.addSlide(); s.background={color:"FFFFFF"};
+  s.addShape(p.ShapeType.rect,{x:0,y:0,w:0.35,h:7.5,fill:{color:ACC}});
+  s.addText("NPD SOP Manual",{x:0.9,y:2.2,w:11,h:0.9,fontSize:40,bold:true,color:INK,fontFace:"Segoe UI"});
+  s.addText(`Brainstorm checkpoint: ${cp.label}`,{x:0.9,y:3.1,w:11,h:0.6,fontSize:22,color:ACC,fontFace:"Segoe UI"});
+  s.addText(`${date} · prepared by ${cp.created_by}${cp.notes?`\n${cp.notes}`:""}`,{x:0.9,y:3.8,w:11,h:0.9,fontSize:14,color:MUTED,fontFace:"Segoe UI"});
+
+  s = p.addSlide(); head(s,"Where we are", "Freeze readiness: coverage, ownership and status");
+  const tiles=[[`${A.m.total}`,"how-tos identified"],[`${pct(A.m.covered,A.m.totalCells)}%`,`cells covered or N/A (${A.m.covered}/${A.m.totalCells})`],[`${pct(A.m.owned,A.m.total)}%`,"have an owner + status"],[`${A.risk.length}`,"risk / regulatory"],[`${A.varies.length}`,"done different ways"]];
+  tiles.forEach((t,i)=>{ const x=0.5+i*2.5; s.addShape(p.ShapeType.roundRect,{x,y:1.6,w:2.3,h:1.6,fill:{color:"F3F4F7"},line:{color:LINE},rectRadius:0.1}); s.addText(t[0],{x,y:1.7,w:2.3,h:0.8,fontSize:32,bold:true,color:ACC,align:"center",fontFace:"Segoe UI"}); s.addText(t[1],{x:x+0.1,y:2.45,w:2.1,h:0.7,fontSize:12,color:MUTED,align:"center",fontFace:"Segoe UI"}); });
+  const stRows=[[{text:"Status",options:{bold:true,color:"FFFFFF",fill:{color:INK}}},{text:"Cards",options:{bold:true,color:"FFFFFF",fill:{color:INK}}}], ...STATUSES.map(([k,l])=>[l,String(A.byStatus[k])])];
+  s.addTable(stRows,{x:0.5,y:3.6,w:5.5,colW:[4,1.5],fontSize:12,fontFace:"Segoe UI",border:{type:"solid",color:LINE,pt:0.75}});
+  s.addText([{text:"Freeze gate\n",options:{bold:true,color:INK,fontSize:14}},{text:"• Every cell covered or marked N/A\n• Every card has an owner + status\n• Team reviews the list together\n• Director check-in confirms direction",options:{color:MUTED,fontSize:13}}],{x:6.6,y:3.6,w:6.2,h:2.4,fontFace:"Segoe UI",valign:"top"});
+
+  s = p.addSlide(); head(s,"Coverage map","How-tos per function × frequency (– = gap, N/A = not applicable)");
+  const hdr = [{text:"Function",options:{bold:true,color:"FFFFFF",fill:{color:INK}}}, ...CADENCES.map(([,l])=>({text:l,options:{bold:true,color:"FFFFFF",fill:{color:INK},align:"center"}}))];
+  const body = A.heat.map(r=>[r.name, ...r.cells.map(x=>({text:x,options:{align:"center",color:x==="–"?ACC:INK,bold:x==="–",fill:{color:x==="–"?"F8E9EC":(x==="N/A"?"EEF1F5":"FFFFFF")}}}))]);
+  s.addTable([hdr,...body],{x:0.5,y:1.5,w:12.3,colW:[3.9,1.4,1.4,1.4,1.4,1.4,1.4],fontSize:12,fontFace:"Segoe UI",border:{type:"solid",color:LINE,pt:0.75}});
+
+  const listSlide = (title, sub, cards, cols)=>{
+    const per = 12;
+    if (!cards.length) { const s2=p.addSlide(); head(s2,title,sub); s2.addText("None at this checkpoint.",{x:0.5,y:1.6,w:12,h:0.5,fontSize:14,color:MUTED,fontFace:"Segoe UI"}); return; }
+    for (let i=0;i<cards.length;i+=per){
+      const s2=p.addSlide(); head(s2, title + (cards.length>per?` (${Math.floor(i/per)+1}/${Math.ceil(cards.length/per)})`:""), sub);
+      const h=[cols.map(c=>({text:c[0],options:{bold:true,color:"FFFFFF",fill:{color:INK}}}))];
+      const rows=cards.slice(i,i+per).map(c=>cols.map(col=>String(col[1](c))));
+      s2.addTable([...h,...rows],{x:0.5,y:1.45,w:12.3,colW:cols.map(c=>c[2]),fontSize:11,fontFace:"Segoe UI",border:{type:"solid",color:LINE,pt:0.75},autoPage:false});
+    }
+  };
+  const C = { title:["How-to",c=>(c.risk_flag?"⚑ ":"")+c.title,4.6], fn:["Function",c=>A.fnName[c.function_id]||"",2.6], cad:["How often",c=>CAD[c.cadence],1.3], st:["Status",c=>STAT[c.status],1.7], own:["Owner",c=>c.owner||"—",1.4], v:["Votes",c=>A.votes[c.id]||0,0.7] };
+  listSlide("Top priorities by team vote","What the team says would help most", A.top, [C.title,C.fn,C.cad,C.st,C.own,C.v]);
+  listSlide("⚑ Risk / regulatory how-tos","Written first, whatever the votes say", A.risk, [C.title,C.fn,C.cad,C.st,C.own,C.v]);
+  listSlide("Done different ways","Practice varies across the team. Needs a decision before writing", A.varies, [C.title,C.fn,C.cad,C.st,C.own,C.v]);
+  board.functions.forEach(f=>{
+    const cards = board.cards.filter(c=>c.function_id===f.id).sort((a,b)=>CADENCES.findIndex(x=>x[0]===a.cadence)-CADENCES.findIndex(x=>x[0]===b.cadence));
+    listSlide(f.name, f.description, cards, [[C.title[0],C.title[1],5.3],C.cad,C.st,[C.own[0],C.own[1],2.0],C.v,["Links",c=>board.links.filter(l=>l.a===c.id||l.b===c.id).length,1.3]]);
+  });
+  s = p.addSlide(); head(s,"Gaps and open questions","Empty cells not yet marked N/A, and cards without an owner");
+  s.addText([{text:`Empty cells (${A.gaps.length})\n`,options:{bold:true,color:INK}},{text:(A.gaps.slice(0,24).join("\n")||"None")+(A.gaps.length>24?`\n…and ${A.gaps.length-24} more`:""),options:{color:MUTED}}],{x:0.5,y:1.5,w:6,h:5.6,fontSize:12,fontFace:"Segoe UI",valign:"top"});
+  s.addText([{text:`No owner yet (${A.unowned.length})\n`,options:{bold:true,color:INK}},{text:(A.unowned.slice(0,24).map(c=>c.title).join("\n")||"None")+(A.unowned.length>24?`\n…and ${A.unowned.length-24} more`:""),options:{color:MUTED}}],{x:6.8,y:1.5,w:6,h:5.6,fontSize:12,fontFace:"Segoe UI",valign:"top"});
+  p.writeFile({ fileName:`NPD-SOP-${slug(cp.label)}.pptx` }).then(()=>toast("PowerPoint downloaded"));
+}
+
+/* ============ gate / session ============ */
+async function signIn(code, name, silent){
+  const r = await rpc("sop_auth",{p_code:code});
+  if (!r || !r.role) { if (!silent) $("gErr").textContent = "That passcode didn't work."; return false; }
+  if (r.role === "edit" && !name.trim()) { if (!silent) $("gErr").textContent = "Add your name so the team knows who added what."; return false; }
+  S.code = code; S.name = name.trim(); S.role = r.role;
+  store.set("sop_code", code); store.set("sop_name", S.name);
+  $("gate").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("rolePill").textContent = r.role === "edit" ? "Team editor" : "View only";
+  $("whoLbl").textContent = S.name ? `Signed in as ${S.name}` : "";
+  document.querySelectorAll("#addCardBtn,#trashBtn,#voteMeter").forEach(b=>b.classList.toggle("hidden", r.role!=="edit"));
+  await refresh(true); startPolling();
+  return true;
+}
+function logout(){
+  stopPolling(); store.del("sop_code"); S.code=null; S.board=null; S.last=0;
+  $("app").classList.add("hidden"); $("gate").classList.remove("hidden");
+  $("gCode").value=""; $("gName").value = S.name || store.get("sop_name") || "";
+}
+$("gateForm").addEventListener("submit", async e=>{
+  e.preventDefault(); $("gErr").textContent = "";
+  try { await signIn($("gCode").value.trim(), $("gName").value); }
+  catch(err){ $("gErr").textContent = "Couldn't reach the board: " + err.message; }
+});
+$("logoutBtn").addEventListener("click", logout);
+$("addCardBtn").addEventListener("click", ()=>openCard(null));
+
+/* ============ view + filters ============ */
+function setView(v){
+  S.view = v; store.set("sop_view", v);
+  $("vGrid").setAttribute("aria-pressed", v==="grid"); $("vList").setAttribute("aria-pressed", v==="list");
+  $("gridView").classList.toggle("hidden", v!=="grid"); $("listView").classList.toggle("hidden", v!=="list");
+  render();
+}
+$("vGrid").addEventListener("click", ()=>setView("grid"));
+$("vList").addEventListener("click", ()=>setView("list"));
+["fQ","fStatus","fRole","fOwner","fRisk","fMine"].forEach(id=>$(id).addEventListener(id==="fQ"?"input":"change", render));
+fillSelect($("fStatus"), [["","All statuses"], ...STATUSES]);
+fillSelect($("fRole"), [["","All ANPD roles"], ...ROLES.map(r=>[r,r])]);
+renderLegend();
+
+/* boot */
+(function boot(){
+  const pref = store.get("sop_view");
+  S.view = pref || (window.matchMedia("(max-width: 900px)").matches ? "list" : "grid");
+  $("vGrid").setAttribute("aria-pressed", S.view==="grid"); $("vList").setAttribute("aria-pressed", S.view==="list");
+  $("gridView").classList.toggle("hidden", S.view!=="grid"); $("listView").classList.toggle("hidden", S.view!=="list");
+  const code = store.get("sop_code"), name = store.get("sop_name") || "";
+  $("gName").value = name;
+  if (code) signIn(code, name, true).catch(()=>{});
+})();
+</script>
+</body>
+</html>
