@@ -198,7 +198,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 <!-- card dialog -->
 <dialog id="cardDlg" aria-labelledby="cdTitle">
   <form method="dialog" id="cardForm">
-    <div class="dlg-h"><h2 id="cdTitle">How-to</h2><button class="btn small" value="cancel" type="submit" aria-label="Close">✕</button></div>
+    <div class="dlg-h"><h2 id="cdTitle">How-to</h2><button class="btn small" type="button" data-close-card aria-label="Close without saving">✕</button></div>
     <div class="dlg-b">
       <div class="note hidden" id="cdStale"></div>
       <label class="f" for="cTitle">How to… <span class="who">(one concrete task)</span></label>
@@ -264,7 +264,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
     <div class="dlg-f">
       <button class="btn danger" type="button" id="cDelete">Delete</button>
       <span style="margin-right:auto"></span>
-      <button class="btn" value="cancel" type="submit">Close</button>
+      <button class="btn" type="button" data-close-card>Cancel</button>
       <button class="btn primary" type="button" id="cSave">Save</button>
     </div>
   </form>
@@ -574,6 +574,8 @@ function openCard(id, preset){
   $("cardDlg").showModal();
   setTimeout(()=>$("cTitle").focus(), 30);
 }
+document.querySelectorAll("[data-close-card]").forEach(b=>b.addEventListener("click", ()=>$("cardDlg").close()));
+$("cardForm").addEventListener("submit", e=>e.preventDefault());
 $("cardDlg").addEventListener("close", ()=>{ S.openCard=null; S.openCardStamp=null; });
 
 function refreshCardExtras(){
