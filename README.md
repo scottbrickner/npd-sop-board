@@ -1,6 +1,8 @@
 # NPD SOP Manual · Brainstorm Board
 
-A live, no-login brainstorm board for the NPD team to map every how-to before the SOP manual gets written.
+A live, no-login review board for the NPD team to check the NPDNE SOP Manual v0.1 against how the team actually works.
+
+Rows are manual sections (Front matter, §1–§12, Appendices); columns are review stages: Missing from v0.1 → In v0.1, needs review → Done differently → Agreed. Editors pick their name from a team roster (managed under **Team**) so names stay consistent.
 
 - **Front end:** this single `index.html`, served by GitHub Pages
 - **Back end:** Supabase (`sop_board` schema). No direct table access; every read/write goes through passcode-checked `sop_*` functions
