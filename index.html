@@ -126,6 +126,17 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 .pick-list{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
 .pick-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--soft);background:#fff;padding:7px 10px}
 .pick-list button:hover{background:var(--soft)}
+#ideasView .composer{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:14px}
+#ideasView .composer textarea{min-height:70px}
+#ideasView .composer .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.idea{background:#fff8d6;border:1px solid #f0e2a0;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.idea .txt{white-space:pre-wrap;word-break:break-word;font-size:14px;cursor:pointer}
+.idea .by{font-size:12px;color:#6b5d1e}
+.idea .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.idea .acts select{width:auto;flex:1;min-width:140px;padding:4px 6px;font-size:13px;background:#fffdf2}
+.idea.dim{opacity:.25}
+.seg .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;margin-left:4px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 10px}
 .roster-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--soft)}
 .roster-row .nm{flex:1}
@@ -184,6 +195,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
       <label class="chk"><input type="checkbox" id="fMine"> Mine</label>
       <span style="margin-left:auto"></span>
       <div class="seg" role="group" aria-label="View">
+        <button type="button" id="vIdeas" aria-pressed="false">💡 Ideas<span class="badge" id="ideaCount"></span></button>
         <button type="button" id="vGrid" aria-pressed="true">Grid</button>
         <button type="button" id="vList" aria-pressed="false">List</button>
       </div>
@@ -194,6 +206,18 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
     <div class="legend" id="legend"></div>
     <div id="gridView" class="grid-wrap"><div class="grid" id="grid"></div></div>
     <div id="listView" class="hidden"></div>
+    <div id="ideasView" class="hidden">
+      <div class="composer" id="ideaComposer">
+        <label class="f" for="ideaTxt" style="margin-top:0">Brain dump: no section, no stage, just get it down</label>
+        <textarea id="ideaTxt" maxlength="6000" placeholder="Type an idea and press Enter. Shift+Enter for a new line. Paste or dictate a list and each line becomes its own idea."></textarea>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="ideaSplit" checked> One idea per line</label>
+          <span class="who" style="margin-right:auto">Sort ideas into a section whenever you're ready. Nothing here counts against progress.</span>
+          <button class="btn primary" type="button" id="ideaAdd">Add</button>
+        </div>
+      </div>
+      <div class="ideas" id="ideasList"></div>
+    </div>
   </main>
 </div>
 
@@ -335,7 +359,7 @@ function idx(){
 }
 function myVotesUsed(){ return S.board.votes.filter(v=>sameName(v.voter, S.name)).length; }
 function metrics(board){
-  const total = board.cards.length, agreed = board.cards.filter(c=>c.status==="agreed").length;
+  const cards = board.cards.filter(c=>c.function_id), total = cards.length, agreed = cards.filter(c=>c.status==="agreed").length;
   const secs = board.functions.length, owned = board.functions.filter(f=>f.owner && f.owner.trim()).length;
   return { total, agreed, secs, owned };
 }
@@ -482,8 +506,55 @@ function render(){
   if (!S.board) return;
   const I = idx();
   renderMeters(); renderFilters();
-  if (S.view === "grid") renderGrid(I); else renderList(I);
+  const ideas = S.board.cards.filter(c=>!c.function_id);
+  $("ideaCount").textContent = ideas.length ? ideas.length : "";
+  if (S.view === "grid") renderGrid(I); else if (S.view === "list") renderList(I); else renderIdeas(I, ideas);
 }
+function renderIdeas(I, ideas){
+  $("ideaComposer").classList.toggle("hidden", S.role !== "edit");
+  const wrap = $("ideasList"); wrap.innerHTML = "";
+  if (!ideas.length) { wrap.innerHTML = `<p class="empty-note">No unsorted ideas. ${S.role==="edit"?"Type one above.":""}</p>`; return; }
+  const secOpts = S.board.functions.map(f=>`<option value="${f.id}">${esc(f.ref)} · ${esc(f.name)}</option>`).join("");
+  const active = filtersActive();
+  ideas.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)).forEach(c=>{
+    const v=(I.votes[c.id]||[]).length, m=(I.comments[c.id]||[]).length;
+    const el = document.createElement("div"); el.className = "idea" + (active && !matches(c) ? " dim" : "");
+    const full = c.description && c.description.length > c.title.length ? c.description : c.title;
+    el.innerHTML = `<div class="txt" role="button" tabindex="0" title="Open">${c.risk_flag?'<span class="risk">⚑ </span>':""}${esc(full)}</div>
+      <div class="by">${esc(c.created_by)} · ${fmtWhen(c.created_at)}${v?` · ▲ ${v}`:""}${m?` · 💬 ${m}`:""}</div>
+      ${S.role==="edit"?`<div class="acts"><label class="sr" for="sort-${c.id}">Sort into section</label><select id="sort-${c.id}"><option value="">Sort into section…</option>${secOpts}</select>
+        <button class="btn small" type="button" data-open>Open</button><button class="btn small danger" type="button" data-del aria-label="Delete idea">✕</button></div>`:""}`;
+    const open = ()=>openCard(c.id);
+    el.querySelector(".txt").addEventListener("click", open);
+    el.querySelector(".txt").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); }});
+    if (S.role==="edit") {
+      el.querySelector("[data-open]").addEventListener("click", open);
+      el.querySelector("select").addEventListener("change", e=>{ const fid=e.target.value; if (!fid) return;
+        const f=I.fnById[fid]; act(()=>W("sop_move_card",{p_id:c.id,p_function:fid,p_status:c.status||"missing"}), `Sorted into ${f.ref} ${f.name}. Find it under "Missing from v0.1"`); });
+      el.querySelector("[data-del]").addEventListener("click", ()=>{ if (window.confirm("Delete this idea? It goes to Trash and can be restored.")) act(()=>W("sop_delete_card",{p_id:c.id}),"Idea moved to Trash"); });
+    }
+    wrap.appendChild(el);
+  });
+}
+function ideaChunks(text, split){
+  const clean = t => t.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s+/, "").trim();
+  return (split ? text.split(/\r?\n/) : [text]).map(split ? clean : (t=>t.trim())).filter(Boolean);
+}
+async function addIdeas(){
+  const box = $("ideaTxt"), chunks = ideaChunks(box.value, $("ideaSplit").checked);
+  if (!chunks.length || S.busy) return;
+  S.busy = true; let ok = 0;
+  try {
+    for (const t of chunks) {
+      const title = t.length > 200 ? t.slice(0, 197).replace(/\s+\S*$/, "") + "…" : t;
+      await W("sop_save_card", { p_card: { title, description: t.length > 200 ? t : "", function_id: "", status: "missing" } }); ok++;
+    }
+    box.value = ""; toast(ok === 1 ? "Idea added" : `${ok} ideas added`);
+  } catch(e){ toast((ok?`${ok} added, then: `:"") + e.message, true); if (e.code==="28000"||e.code==="22023") logout(); }
+  finally { S.busy = false; await refresh(true); box.focus(); }
+}
+$("ideaAdd").addEventListener("click", addIdeas);
+$("ideaTxt").addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); addIdeas(); } });
 
 /* ---------- data ---------- */
 async function refresh(force){
@@ -516,13 +587,13 @@ function openCard(id, preset){
   S.openCard = id; S.openCardStamp = c ? c.updated_at : null;
   $("cdStale").classList.add("hidden");
   $("cdTitle").textContent = c ? (ro ? "Card" : "Edit card") : "New card";
-  fillSelect($("cFn"), S.board.functions.map(f=>[f.id, `${f.ref} · ${f.name}`]));
+  fillSelect($("cFn"), [["","💡 Ideas (unsorted)"], ...S.board.functions.map(f=>[f.id, `${f.ref} · ${f.name}`])]);
   fillSelect($("cStatus"), STAGES.map(s=>[s[0],s[1]]));
   fillSelect($("cCad"), [["","Not set"], ...CADENCES]);
   $("cRef").value = c ? c.sop_ref : "";
   $("cTitle").value = c ? c.title : "";
   $("cDesc").value = c ? c.description : "";
-  $("cFn").value = c ? (c.function_id||"") : (preset?.function_id || S.board.functions[0]?.id || "");
+  $("cFn").value = c ? (c.function_id||"") : (preset && "function_id" in preset ? preset.function_id : (S.view==="ideas" ? "" : S.board.functions[0]?.id || ""));
   $("cStatus").value = c ? c.status : (preset?.status || "missing");
   $("cCad").value = c ? (c.cadence||"") : "";
   memberOptions($("cOwner"), c ? c.owner : "", "No owner yet");
@@ -669,6 +740,7 @@ async function renderTeam(){
 }
 $("helpBtn").addEventListener("click", ()=>openPanel("How this board works", `
   <p style="margin-top:0"><b>What we're doing:</b> checking the NPDNE SOP Manual v0.1 against how each of us actually works, until every subsection is <b>Agreed</b>.</p>
+  <p><b>💡 Ideas</b> is the brain-dump space: type or paste anything, with no section or stage needed. Sort each idea into a section when you're ready (it lands in "Missing from v0.1"). Ideas don't count toward progress.</p>
   <p><b>Rows</b> are manual sections (Front matter, §1–§12, Appendices). <b>Columns</b> are review stages. Drag a card right as it moves along:</p>
   <ul>
     <li><b style="color:var(--s-missing)">Missing from v0.1</b>: something we do that the manual doesn't cover. Add these freely.</li>
@@ -717,15 +789,16 @@ function analyze(board){
   const m = metrics(board);
   const votes = {}; board.votes.forEach(v=>{ votes[v.card_id]=(votes[v.card_id]||0)+1; });
   const fn = Object.fromEntries(board.functions.map(f=>[f.id,f]));
-  const byStage = Object.fromEntries(STAGES.map(([k])=>[k, board.cards.filter(c=>c.status===k).length]));
+  const byStage = Object.fromEntries(STAGES.map(([k])=>[k, board.cards.filter(c=>c.function_id && c.status===k).length]));
   const heat = board.functions.map(f=>({ ref:f.ref, name:f.name, owner:f.owner||"", cells: STAGES.map(([k])=>board.cards.filter(c=>c.function_id===f.id&&c.status===k).length) }));
   const order = (a,b)=> (fn[a.function_id]?.sort??0)-(fn[b.function_id]?.sort??0) || cmpRef(a.sop_ref,b.sop_ref);
   const top = board.cards.filter(c=>votes[c.id]).sort((a,b)=>votes[b.id]-votes[a.id]).slice(0,12);
   const risk = board.cards.filter(c=>c.risk_flag && c.status!=="agreed").sort(order);
   const varies = board.cards.filter(c=>c.status==="varies").sort(order);
-  const missing = board.cards.filter(c=>c.status==="missing").sort(order);
+  const missing = board.cards.filter(c=>c.status==="missing" && c.function_id).sort(order);
+  const ideas = board.cards.filter(c=>!c.function_id);
   const unownedSecs = board.functions.filter(f=>!f.owner);
-  return { m, votes, fn, byStage, heat, top, risk, varies, missing, unownedSecs, order };
+  return { m, votes, fn, byStage, heat, top, risk, varies, missing, ideas, unownedSecs, order };
 }
 function showSummary(cp){
   const A = analyze(cp.snapshot), pct=(a,b)=>b?Math.round(100*a/b):0;
@@ -748,7 +821,7 @@ function showSummary(cp){
 function exportCsv(board, label){
   const A = analyze(board), q = (v)=> `"${String(v??"").replace(/"/g,'""')}"`;
   const cols = ["Section","Section owner","SOP ref","Title","Stage","Card owner","Risk/regulatory","Priority votes","How often","ANPD roles","Keywords","Description","Added by"];
-  const rows = board.cards.slice().sort(A.order).map(c=>{ const f=A.fn[c.function_id]||{}; return [`${f.ref||""} ${f.name||""}`.trim(), f.owner||"", c.sop_ref, c.title, STAT[c.status], c.owner, c.risk_flag?"Yes":"", A.votes[c.id]||0, c.cadence?CAD[c.cadence]:"", (c.anpd_roles||[]).join("; "), (c.tags||[]).join("; "), c.description, c.created_by].map(q).join(","); });
+  const rows = board.cards.slice().sort(A.order).map(c=>{ const f=A.fn[c.function_id]||{ref:"",name:c.function_id?"":"Ideas (unsorted)"}; return [`${f.ref||""} ${f.name||""}`.trim(), f.owner||"", c.sop_ref, c.title, STAT[c.status], c.owner, c.risk_flag?"Yes":"", A.votes[c.id]||0, c.cadence?CAD[c.cadence]:"", (c.anpd_roles||[]).join("; "), (c.tags||[]).join("; "), c.description, c.created_by].map(q).join(","); });
   download(new Blob(["﻿"+[cols.map(q).join(","), ...rows].join("\r\n")], {type:"text/csv;charset=utf-8"}), `npd-sop-board-${slug(label)}.csv`);
 }
 function slug(s){ return String(s||"export").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50) || "export"; }
@@ -761,7 +834,7 @@ function exportPptx(board, cp){
   const head = (s,t,sub)=>{ s.addShape(p.ShapeType.rect,{x:0,y:0,w:13.33,h:0.12,fill:{color:ACC}}); s.addText(t,{x:0.5,y:0.3,w:12.3,h:0.6,fontSize:26,bold:true,color:INK,fontFace:F}); if (sub) s.addText(sub,{x:0.5,y:0.88,w:12.3,h:0.35,fontSize:13,color:MUTED,fontFace:F}); };
   const pct=(a,b)=>b?Math.round(100*a/b):0, H=(t,o={})=>({text:t,options:Object.assign({bold:true,color:"FFFFFF",fill:{color:INK}},o)});
   const date = new Date(cp.created_at).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
-  const lbl = c => (c.risk_flag?"⚑ ":"")+(c.sop_ref?c.sop_ref+" ":"")+c.title, sec = c => { const f=A.fn[c.function_id]; return f?`${f.ref}`:""; };
+  const lbl = c => (c.risk_flag?"⚑ ":"")+(c.sop_ref?c.sop_ref+" ":"")+c.title, sec = c => { const f=A.fn[c.function_id]; return f?`${f.ref}`:"Ideas"; };
 
   let s = p.addSlide(); s.addShape(p.ShapeType.rect,{x:0,y:0,w:0.35,h:7.5,fill:{color:ACC}});
   s.addText("NPDNE SOP Manual",{x:0.9,y:2.2,w:11,h:0.9,fontSize:40,bold:true,color:INK,fontFace:F});
@@ -791,6 +864,7 @@ function exportPptx(board, cp){
   listSlide("⚑ Risk / regulatory items not yet agreed","Finalize first, whatever the votes say", A.risk, [C.t,C.s,C.st,C.o,C.v,C.cm]);
   listSlide("Done differently: decisions needed","The team does these more than one way", A.varies, [C.t,C.s,C.st,C.o,C.v,C.cm]);
   listSlide("Missing from v0.1","Work the team does that the manual doesn't yet cover", A.missing, [C.t,C.s,C.st,C.o,C.v,C.cm]);
+  listSlide("Unsorted ideas","Brain-dump items not yet placed in a section", A.ideas, [["Idea",c=>c.title,8.0],["Added by",c=>c.created_by,2.6],["Votes",c=>A.votes[c.id]||0,1.7]]);
   s = p.addSlide(); head(s,"Sections without an owner","Each section needs someone accountable for getting it to Agreed");
   s.addText(A.unownedSecs.length ? A.unownedSecs.map(f=>`${f.ref}  ${f.name}`).join("\n") : "Every section has an owner.",{x:0.5,y:1.5,w:12,h:5.5,fontSize:14,color:INK,fontFace:F,valign:"top"});
   p.writeFile({ fileName:`NPD-SOP-review-${slug(cp.label)}.pptx` }).then(()=>toast("PowerPoint downloaded"));
@@ -834,10 +908,15 @@ $("addCardBtn").addEventListener("click", ()=>openCard(null));
 /* ---------- view + filters ---------- */
 function setView(v){
   S.view = v; store.set("sop_view", v);
-  $("vGrid").setAttribute("aria-pressed", v==="grid"); $("vList").setAttribute("aria-pressed", v==="list");
-  $("gridView").classList.toggle("hidden", v!=="grid"); $("listView").classList.toggle("hidden", v!=="list");
-  render();
+  applyView(); render();
 }
+function applyView(){
+  const v = S.view;
+  $("vIdeas").setAttribute("aria-pressed", v==="ideas"); $("vGrid").setAttribute("aria-pressed", v==="grid"); $("vList").setAttribute("aria-pressed", v==="list");
+  $("gridView").classList.toggle("hidden", v!=="grid"); $("listView").classList.toggle("hidden", v!=="list"); $("ideasView").classList.toggle("hidden", v!=="ideas");
+  $("legend").classList.toggle("hidden", v==="ideas");
+}
+$("vIdeas").addEventListener("click", ()=>setView("ideas"));
 $("vGrid").addEventListener("click", ()=>setView("grid"));
 $("vList").addEventListener("click", ()=>setView("list"));
 ["fQ","fStatus","fCad","fRole","fOwner","fRisk","fMine"].forEach(id=>$(id).addEventListener(id==="fQ"?"input":"change", render));
@@ -849,8 +928,7 @@ renderLegend();
 (async function boot(){
   const pref = store.get("sop_view");
   S.view = pref || (window.matchMedia("(max-width: 900px)").matches ? "list" : "grid");
-  $("vGrid").setAttribute("aria-pressed", S.view==="grid"); $("vList").setAttribute("aria-pressed", S.view==="list");
-  $("gridView").classList.toggle("hidden", S.view!=="grid"); $("listView").classList.toggle("hidden", S.view!=="list");
+  applyView();
   const code = store.get("sop_code"), name = store.get("sop_name") || "";
   if (!code) return;
   try {
