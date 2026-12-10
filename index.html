@@ -157,6 +157,12 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 .idea select{width:100%;padding:4px 6px;font-size:12.5px;background:rgba(255,255,255,.7)}
 .idea .btn.small{padding:2px 7px;font-size:12px;background:rgba(255,255,255,.7)}
 .idea.dim{opacity:.22}
+.tbadge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.08);color:rgba(0,0,0,.65)}
+.tbadge.topic{background:#990000;color:#fff}
+.shape{background:#fff8e6;border:1px solid #f0dca8;border-left:5px solid #990000;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.shape b.ml{display:block;font-size:11px;letter-spacing:.06em;color:#990000;margin-bottom:4px}
+.shape ol{margin:4px 0 0 18px;padding:0}
+.shape li{margin:2px 0}
 @media (max-width:700px){ .canvas .inner{height:auto!important;display:grid;gap:10px;padding:8px} .idea{position:static;width:auto;touch-action:auto} .idea .grip{display:none} }
 .idea.dim{opacity:.25}
 .seg .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;margin-left:4px}
@@ -212,6 +218,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
       <input id="fQ" type="search" placeholder="Search cards, refs, keywords…">
       <label class="sr" for="fStatus">Stage</label><select id="fStatus"></select>
       <label class="sr" for="fCad">How often</label><select id="fCad"></select>
+      <label class="sr" for="fType">Item type</label><select id="fType"></select>
       <label class="sr" for="fRole">ANPD role</label><select id="fRole"></select>
       <label class="sr" for="fOwner">Card owner</label><select id="fOwner"></select>
       <label class="chk"><input type="checkbox" id="fRisk"> ⚑ Risk only</label>
@@ -251,6 +258,12 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
     <div class="dlg-h"><h2 id="cdTitle">Card</h2><button class="btn small" type="button" data-close-card aria-label="Close without saving">✕</button></div>
     <div class="dlg-b">
       <div class="note hidden" id="cdStale"></div>
+      <div class="shape hidden" id="cShape"><b class="ml">SHAPE IT: BEFORE YOU SORT</b>
+        Write it as <b>verb + object + context</b>, e.g. "Book a classroom for a live skills class." Then check:
+        <ol><li><b>Verb?</b> It starts with an action, not a topic ("Inservices" → "Plan a unit in-service from a manager's request").</li>
+        <li><b>One task?</b> If it has an "and," or different people do the parts, split it.</li>
+        <li><b>Start and finish?</b> You can name what triggers it and what exists when it's done.</li>
+        <li><b>New-NPD test:</b> would a newly hired NPD need to do this alone, with the SOP in hand? Then it belongs.</li></ol></div>
       <div class="row3">
         <div><label class="f" for="cRef">SOP ref</label><input id="cRef" type="text" maxlength="20" placeholder="3.5.2"></div>
         <div style="grid-column:span 2"><label class="f" for="cTitle">Title <span class="who">(subsection or one concrete task)</span></label><input id="cTitle" type="text" maxlength="200" placeholder="e.g., Book a classroom for a skills day"></div>
@@ -271,6 +284,11 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
         <div><label class="f" for="cTags">Keywords <span class="who">(comma-separated)</span></label><input id="cTags" type="text" placeholder="healthstream, cerner, rooms"></div>
         <div><label class="f">&nbsp;</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="cRisk"> <span><b class="risk">⚑ Risk / regulatory</b>: finalize first, whatever the votes say</span></label></div>
       </div>
+      <div class="row2">
+        <div><label class="f" for="cType">Item type</label><select id="cType"></select></div>
+        <div><label class="f" for="cWright">Wright competency domain</label><select id="cWright"></select></div>
+      </div>
+      <p class="who" id="cTypeHint" style="margin:4px 0 0"></p>
       <div class="row2">
         <div><label class="f" for="cColor">Sticky color</label><select id="cColor"></select></div>
         <div><label class="f">&nbsp;</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="cFlag"> 🚩 Flag to discuss</label></div>
@@ -346,6 +364,10 @@ const CAD = Object.fromEntries(CADENCES);
 const COLORS = [["yellow","Yellow","#fff4b8","#e8d77a"],["pink","Pink","#ffd9e5","#eaa9bf"],["blue","Blue","#d9ecff","#9cc8ef"],["green","Green","#dcf5d6","#a6d79b"],["orange","Orange","#ffe3c6","#efb27d"],["purple","Purple","#ece0ff","#c3a8ef"]];
 const COL = Object.fromEntries(COLORS.map(c=>[c[0],c]));
 const NOTE_W = 230, GAP = 16;
+const TYPES = [["task","Task","Something you do: Book a classroom"],["product","Work product","Something you make: CVT, RLP, bulletin"],["decision","Decision","A judgment you apply: Is this an education issue?"],["tool","Tool","A system you use: Canva, Qualtrics. Goes to Systems & Tools"],["topic","Topic: split me","Too big to be one how-to: Inservices"]];
+const TYP = Object.fromEntries(TYPES.map(t=>[t[0],t]));
+const WRIGHT = [["technical","Technical"],["critical_thinking","Critical thinking"],["interpersonal","Interpersonal"]];
+const WR = Object.fromEntries(WRIGHT);
 const ROLES = ["Learning facilitator","Change agent","Mentor","Leader","Champion for scientific inquiry","Partner for practice transitions","Advocate for the NPD specialty"];
 
 const S = { ideaColor:"", ideaFlagOnly:false, dragging:false, pendingIdeas:false, code:null, name:"", role:null, board:null, last:0, view:"grid", openCard:null, openCardStamp:null, polling:null, busy:false };
@@ -402,6 +424,7 @@ function matches(c){
   const st = $("fStatus").value; if (st && c.status !== st) return false;
   const cd = $("fCad").value; if (cd === "__none" ? c.cadence : (cd && c.cadence !== cd)) return false;
   const ro = $("fRole").value; if (ro && !(c.anpd_roles||[]).includes(ro)) return false;
+  const ty = $("fType").value; if (ty === "__none" ? c.item_type : (ty && c.item_type !== ty)) return false;
   const ow = $("fOwner").value;
   if (ow === "__none" && c.owner && c.owner.trim()) return false;
   if (ow && ow !== "__none" && !sameName(c.owner, ow)) return false;
@@ -409,7 +432,7 @@ function matches(c){
   if ($("fMine").checked && !(sameName(c.owner,S.name) || sameName(c.created_by,S.name))) return false;
   return true;
 }
-function filtersActive(){ return $("fQ").value.trim() || $("fStatus").value || $("fCad").value || $("fRole").value || $("fOwner").value || $("fRisk").checked || $("fMine").checked; }
+function filtersActive(){ return $("fQ").value.trim() || $("fStatus").value || $("fType").value || $("fCad").value || $("fRole").value || $("fOwner").value || $("fRisk").checked || $("fMine").checked; }
 function sortCards(list, I){
   return list.slice().sort((a,b)=> (a.sop_ref && b.sop_ref) ? cmpRef(a.sop_ref,b.sop_ref) : (!!b.sop_ref - !!a.sop_ref) || (b.risk_flag - a.risk_flag) || ((I.votes[b.id]||[]).length - (I.votes[a.id]||[]).length) || a.title.localeCompare(b.title));
 }
@@ -428,7 +451,7 @@ function cardChip(c, I){
   el.style.borderLeftColor = `var(--s-${c.status})`;
   el.setAttribute("aria-label", `${c.sop_ref?c.sop_ref+" ":""}${c.title}. ${STAT[c.status]}${c.owner?`, owner ${c.owner}`:""}${c.risk_flag?", risk or regulatory":""}, ${v} priority votes`);
   el.innerHTML = `<div class="t">${c.risk_flag?'<span class="risk" title="Risk / regulatory">⚑ </span>':""}${c.sop_ref?`<span class="r">${esc(c.sop_ref)}</span>`:""}${esc(c.title)}</div>
-    <div class="m">${c.flagged?'<span title="Flagged to discuss">🚩</span>':""}${c.color&&c.color!=="yellow"?`<span title="${esc(colorLabel(c.color))}"><span class="dot" style="background:${COL[c.color][3]}"></span>${esc(colorLabel(c.color))}</span>`:""}${c.cadence?`<span title="How often">⟳ ${esc(CAD[c.cadence])}</span>`:""}
+    <div class="m">${c.item_type?`<span class="tbadge ${c.item_type==="topic"?"topic":""}">${esc(TYP[c.item_type][1])}</span>`:""}${c.flagged?'<span title="Flagged to discuss">🚩</span>':""}${c.color&&c.color!=="yellow"?`<span title="${esc(colorLabel(c.color))}"><span class="dot" style="background:${COL[c.color][3]}"></span>${esc(colorLabel(c.color))}</span>`:""}${c.cadence?`<span title="How often">⟳ ${esc(CAD[c.cadence])}</span>`:""}
     ${c.owner?`<span title="Card owner">👤 ${esc(c.owner)}</span>`:""}
     ${v?`<span title="Priority votes">▲ ${v}</span>`:""}${m?`<span title="Comments">💬 ${m}</span>`:""}${l?`<span title="Linked cards">🔗 ${l}</span>`:""}
     ${c.is_seed?`<span class="seed" title="Seeded by the studio. Not yet touched by the team">${c.status==="missing"?"suggested":"from v0.1"}</span>`:""}</div>`;
@@ -582,6 +605,7 @@ function renderIdeas(I, ideas){
     const ed = S.role==="edit";
     el.innerHTML = `<div class="itop"><span class="grip" aria-hidden="true">⋮⋮</span>
         <button class="flag ${c.flagged?"on":""}" type="button" ${ed?"":"disabled"} aria-pressed="${!!c.flagged}" aria-label="${c.flagged?"Unflag":"Flag to discuss"}" title="${c.flagged?"Flagged to discuss":"Flag to discuss"}">🚩</button></div>
+      ${c.item_type||c.wright_domain?`<div>${c.item_type?`<span class="tbadge ${c.item_type==="topic"?"topic":""}">${esc(TYP[c.item_type][1])}</span> `:""}${c.wright_domain?`<span class="tbadge">${esc(WR[c.wright_domain])}</span>`:""}</div>`:""}
       <div class="txt" role="button" tabindex="0" title="Open details">${c.risk_flag?'<span class="risk">⚑ </span>':""}${esc(full)}</div>
       <div class="by">${esc(c.created_by)} · ${fmtWhen(c.created_at)}${v?` · ▲ ${v}`:""}</div>
       ${cm.length?`<div class="qn">${cm.slice(-2).map(m=>`<div><b>${esc(m.author.split(" ")[0])}:</b> ${esc(m.body)}</div>`).join("")}${cm.length>2?`<span class="more" role="button" tabindex="0">+${cm.length-2} more</span>`:""}</div>`:""}
@@ -729,6 +753,10 @@ function openCard(id, preset){
   $("cRisk").checked = c ? !!c.risk_flag : false;
   fillSelect($("cColor"), COLORS.map(k=>[k[0], colorLabel(k[0])])); $("cColor").value = c ? (c.color||"yellow") : ($("ideaNewColor").value||"yellow");
   $("cFlag").checked = c ? !!c.flagged : false;
+  fillSelect($("cType"), [["","Not set"], ...TYPES.map(t=>[t[0],t[1]])]); $("cType").value = c ? (c.item_type||"") : "";
+  fillSelect($("cWright"), [["","Not set"], ...WRIGHT]); $("cWright").value = c ? (c.wright_domain||"") : "";
+  typeHint();
+  $("cShape").classList.toggle("hidden", !!$("cFn").value || S.role!=="edit");
   $("cRoles").innerHTML = ROLES.map((r,i)=>`<label><input type="checkbox" value="${esc(r)}" id="role${i}" ${c && (c.anpd_roles||[]).includes(r) ? "checked":""}> ${esc(r)}</label>`).join("");
   $("cMeta").textContent = c ? `Added by ${c.created_by} · ${fmtDate(c.created_at)} · last edit ${c.updated_by} ${fmtWhen(c.updated_at)}` : "";
   $("cardForm").querySelectorAll("input,textarea,select").forEach(el=>{ if (!["cLinkQ","cMergeQ","cCommentTxt"].includes(el.id)) el.disabled = ro; });
@@ -742,6 +770,9 @@ function openCard(id, preset){
   $("cardDlg").showModal();
   setTimeout(()=>$(c ? "cDesc" : "cTitle").focus(), 30);
 }
+function typeHint(){ const t = TYP[$("cType").value]; $("cTypeHint").textContent = t ? t[2] : "Task · Work product · Decision · Tool · Topic (split me)"; }
+$("cType").addEventListener("change", typeHint);
+$("cFn").addEventListener("change", ()=>$("cShape").classList.toggle("hidden", !!$("cFn").value));
 document.querySelectorAll("[data-close-card]").forEach(b=>b.addEventListener("click", ()=>$("cardDlg").close()));
 $("cardForm").addEventListener("submit", e=>e.preventDefault());
 $("cardDlg").addEventListener("close", ()=>{ S.openCard=null; S.openCardStamp=null; });
@@ -806,6 +837,7 @@ $("cSave").addEventListener("click", async ()=>{
   if (!title) { $("cTitle").focus(); toast("Give the card a title", true); return; }
   const card = { title, sop_ref: $("cRef").value.trim(), description: $("cDesc").value, function_id: $("cFn").value, status: $("cStatus").value,
     cadence: $("cCad").value, owner: $("cOwner").value, risk_flag: $("cRisk").checked,
+    item_type: $("cType").value, wright_domain: $("cWright").value,
     tags: $("cTags").value.split(",").map(s=>s.trim()).filter(Boolean),
     anpd_roles: [...$("cRoles").querySelectorAll("input:checked")].map(i=>i.value) };
   if (S.openCard) card.id = S.openCard;
@@ -872,7 +904,9 @@ async function renderTeam(){
   } catch(e){ $("pBody").textContent = e.message; }
 }
 $("helpBtn").addEventListener("click", ()=>openPanel("How this board works", `
-  <p style="margin-top:0"><b>What we're doing:</b> checking the NPDNE SOP Manual v0.1 against how each of us actually works, until every subsection is <b>Agreed</b>.</p>
+  <p style="margin-top:0"><b>What we're capturing:</b> every task an NPD needs to do to run day-to-day operations, so a newly hired NPD could pick up the manual and work on their own. Then we check the v0.1 manual against how we actually work, until every subsection is <b>Agreed</b>.</p>
+  <p><b>A good card</b> is one task an NPD performs, written as <b>verb + object + context</b> ("Book a classroom for a live skills class"). It has a start and a finish, and a new NPD would need to do it alone. Tag the <b>item type</b> (Task, Work product, Decision, Tool, or Topic: split me) and the <b>Wright domain</b> (Technical, Critical thinking, Interpersonal).</p>
+  <p><b>The funnel:</b> 1 Capture → 2 Shape → 3 Place → 4 Review → 5 Agree. Capture and Shape happen in 💡 Ideas, and Place sorts the card into a section. Tools get a quick-reference card in <b>Systems & Tools</b>; tasks that use a tool go in their own sections.</p>
   <p><b>💡 Ideas</b> is the brain-dump space: type or paste anything, with no section or stage needed. Sort each idea into a section when you're ready (it lands in "Missing from v0.1"). Ideas don't count toward progress. Drag notes to cluster them, color-code them (click ✎ on the color key to name a color, e.g. "HealthStream"), 🚩 flag ones to discuss, and type quick notes right on the sticky. <b>Tidy up</b> lines everything up by color.</p>
   <p><b>Rows</b> are manual sections (Front matter, §1–§12, Appendices). <b>Columns</b> are review stages. Drag a card right as it moves along:</p>
   <ul>
@@ -953,8 +987,8 @@ function showSummary(cp){
 }
 function exportCsv(board, label){
   const A = analyze(board), q = (v)=> `"${String(v??"").replace(/"/g,'""')}"`;
-  const cols = ["Section","Section owner","SOP ref","Title","Stage","Card owner","Risk/regulatory","Priority votes","How often","ANPD roles","Keywords","Description","Added by"];
-  const rows = board.cards.slice().sort(A.order).map(c=>{ const f=A.fn[c.function_id]||{ref:"",name:c.function_id?"":"Ideas (unsorted)"}; return [`${f.ref||""} ${f.name||""}`.trim(), f.owner||"", c.sop_ref, c.title, STAT[c.status], c.owner, c.risk_flag?"Yes":"", A.votes[c.id]||0, c.cadence?CAD[c.cadence]:"", (c.anpd_roles||[]).join("; "), (c.tags||[]).join("; "), c.description, c.created_by].map(q).join(","); });
+  const cols = ["Section","Section owner","SOP ref","Title","Item type","Wright domain","Stage","Card owner","Risk/regulatory","Priority votes","How often","ANPD roles","Keywords","Description","Added by"];
+  const rows = board.cards.slice().sort(A.order).map(c=>{ const f=A.fn[c.function_id]||{ref:"",name:c.function_id?"":"Ideas (unsorted)"}; return [`${f.ref||""} ${f.name||""}`.trim(), f.owner||"", c.sop_ref, c.title, c.item_type?TYP[c.item_type][1]:"", c.wright_domain?WR[c.wright_domain]:"", STAT[c.status], c.owner, c.risk_flag?"Yes":"", A.votes[c.id]||0, c.cadence?CAD[c.cadence]:"", (c.anpd_roles||[]).join("; "), (c.tags||[]).join("; "), c.description, c.created_by].map(q).join(","); });
   download(new Blob(["﻿"+[cols.map(q).join(","), ...rows].join("\r\n")], {type:"text/csv;charset=utf-8"}), `npd-sop-board-${slug(label)}.csv`);
 }
 function slug(s){ return String(s||"export").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50) || "export"; }
@@ -1052,10 +1086,11 @@ function applyView(){
 $("vIdeas").addEventListener("click", ()=>setView("ideas"));
 $("vGrid").addEventListener("click", ()=>setView("grid"));
 $("vList").addEventListener("click", ()=>setView("list"));
-["fQ","fStatus","fCad","fRole","fOwner","fRisk","fMine"].forEach(id=>$(id).addEventListener(id==="fQ"?"input":"change", render));
+["fQ","fStatus","fCad","fType","fRole","fOwner","fRisk","fMine"].forEach(id=>$(id).addEventListener(id==="fQ"?"input":"change", render));
 fillSelect($("fStatus"), [["","All stages"], ...STAGES.map(s=>[s[0],s[1]])]);
 fillSelect($("fCad"), [["","Any frequency"], ...CADENCES, ["__none","Frequency not set"]]);
 fillSelect($("ideaNewColor"), COLORS.map(k=>[k[0], "New: "+k[1]]));
+fillSelect($("fType"), [["","Any item type"], ...TYPES.map(t=>[t[0],t[1]]), ["__none","Type not set"]]);
 fillSelect($("fRole"), [["","All ANPD roles"], ...ROLES.map(r=>[r,r])]);
 renderLegend();
 
