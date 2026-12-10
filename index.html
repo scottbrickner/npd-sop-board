@@ -129,12 +129,35 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 #ideasView .composer{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:14px}
 #ideasView .composer textarea{min-height:70px}
 #ideasView .composer .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.idea{background:#fff8d6;border:1px solid #f0e2a0;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
-.idea .txt{white-space:pre-wrap;word-break:break-word;font-size:14px;cursor:pointer}
-.idea .by{font-size:12px;color:#6b5d1e}
-.idea .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto}
-.idea .acts select{width:auto;flex:1;min-width:140px;padding:4px 6px;font-size:13px;background:#fffdf2}
+.ideabar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.ckey{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 6px 3px 4px;font-size:12.5px}
+.ckey[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.ckey .sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.ckey .ed{border:0;background:transparent;padding:0 2px;color:var(--muted);font-size:12px}
+.canvas{position:relative;min-height:560px;border:1px dashed var(--line);border-radius:var(--radius);background:
+  radial-gradient(circle, #d9dee6 1px, transparent 1px) 0 0/22px 22px, #fbfcfd;overflow:auto}
+.canvas .inner{position:relative}
+.idea{position:absolute;width:230px;border:1px solid #e8d77a;background:#fff4b8;border-radius:6px;padding:8px 9px;display:flex;flex-direction:column;gap:5px;
+  box-shadow:0 2px 6px rgba(16,24,40,.12);touch-action:none;user-select:none}
+.idea.dragging{box-shadow:0 12px 28px rgba(16,24,40,.28);transform:rotate(1.5deg);z-index:50;cursor:grabbing}
+.idea .itop{display:flex;align-items:center;gap:6px;color:rgba(0,0,0,.35);font-size:12px}
+.idea .grip{cursor:grab;margin-right:auto;letter-spacing:-2px}
+.idea .flag{border:0;background:transparent;font-size:15px;padding:0 2px;opacity:.35;filter:grayscale(1)}
+.idea .flag.on{opacity:1;filter:none}
+.idea .txt{white-space:pre-wrap;word-break:break-word;font-size:14px;cursor:pointer;font-weight:600;line-height:1.35}
+.idea .by{font-size:11.5px;color:rgba(0,0,0,.55)}
+.idea .qn{font-size:12.5px;border-top:1px dashed rgba(0,0,0,.15);padding-top:4px;display:grid;gap:3px}
+.idea .qn b{font-weight:700}
+.idea .qn .more{color:rgba(0,0,0,.55);font-size:11.5px;cursor:pointer;text-decoration:underline}
+.idea input.quick{width:100%;padding:5px 7px;font-size:12.5px;border:1px solid rgba(0,0,0,.15);border-radius:6px;background:rgba(255,255,255,.65)}
+.idea .acts{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.idea .dots{display:flex;gap:3px;margin-right:auto}
+.idea .dots button{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);padding:0}
+.idea .dots button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.idea select{width:100%;padding:4px 6px;font-size:12.5px;background:rgba(255,255,255,.7)}
+.idea .btn.small{padding:2px 7px;font-size:12px;background:rgba(255,255,255,.7)}
+.idea.dim{opacity:.22}
+@media (max-width:700px){ .canvas .inner{height:auto!important;display:grid;gap:10px;padding:8px} .idea{position:static;width:auto;touch-action:auto} .idea .grip{display:none} }
 .idea.dim{opacity:.25}
 .seg .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;margin-left:4px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 10px}
@@ -212,11 +235,13 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
         <textarea id="ideaTxt" maxlength="6000" placeholder="Type an idea and press Enter. Shift+Enter for a new line. Paste or dictate a list and each line becomes its own idea."></textarea>
         <div class="row">
           <label class="chk"><input type="checkbox" id="ideaSplit" checked> One idea per line</label>
-          <span class="who" style="margin-right:auto">Sort ideas into a section whenever you're ready. Nothing here counts against progress.</span>
+          <label class="sr" for="ideaNewColor">Color for new ideas</label><select id="ideaNewColor" style="width:auto;padding:5px 8px"></select>
+          <span class="who" style="margin-right:auto">Drag notes to cluster them. Sort into a section when ready; ideas don't count against progress.</span>
           <button class="btn primary" type="button" id="ideaAdd">Add</button>
         </div>
       </div>
-      <div class="ideas" id="ideasList"></div>
+      <div class="ideabar" id="ideaBar"></div>
+      <div class="canvas" id="ideaCanvas"><div class="inner" id="ideasList"></div></div>
     </div>
   </main>
 </div>
@@ -245,6 +270,10 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
       <div class="row2">
         <div><label class="f" for="cTags">Keywords <span class="who">(comma-separated)</span></label><input id="cTags" type="text" placeholder="healthstream, cerner, rooms"></div>
         <div><label class="f">&nbsp;</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="cRisk"> <span><b class="risk">⚑ Risk / regulatory</b>: finalize first, whatever the votes say</span></label></div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="cColor">Sticky color</label><select id="cColor"></select></div>
+        <div><label class="f">&nbsp;</label><label class="chk" style="margin-top:8px"><input type="checkbox" id="cFlag"> 🚩 Flag to discuss</label></div>
       </div>
       <div class="who" id="cMeta" style="margin-top:10px"></div>
 
@@ -314,9 +343,12 @@ const STAGES = [["missing","Missing from v0.1","Should be in the manual but isn'
 const STAT = Object.fromEntries(STAGES.map(s=>[s[0],s[1]]));
 const CADENCES = [["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"],["quarterly","Quarterly"],["annual","Annual"],["as_needed","As needed"]];
 const CAD = Object.fromEntries(CADENCES);
+const COLORS = [["yellow","Yellow","#fff4b8","#e8d77a"],["pink","Pink","#ffd9e5","#eaa9bf"],["blue","Blue","#d9ecff","#9cc8ef"],["green","Green","#dcf5d6","#a6d79b"],["orange","Orange","#ffe3c6","#efb27d"],["purple","Purple","#ece0ff","#c3a8ef"]];
+const COL = Object.fromEntries(COLORS.map(c=>[c[0],c]));
+const NOTE_W = 230, GAP = 16;
 const ROLES = ["Learning facilitator","Change agent","Mentor","Leader","Champion for scientific inquiry","Partner for practice transitions","Advocate for the NPD specialty"];
 
-const S = { code:null, name:"", role:null, board:null, last:0, view:"grid", openCard:null, openCardStamp:null, polling:null, busy:false };
+const S = { ideaColor:"", ideaFlagOnly:false, dragging:false, pendingIdeas:false, code:null, name:"", role:null, board:null, last:0, view:"grid", openCard:null, openCardStamp:null, polling:null, busy:false };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -396,7 +428,7 @@ function cardChip(c, I){
   el.style.borderLeftColor = `var(--s-${c.status})`;
   el.setAttribute("aria-label", `${c.sop_ref?c.sop_ref+" ":""}${c.title}. ${STAT[c.status]}${c.owner?`, owner ${c.owner}`:""}${c.risk_flag?", risk or regulatory":""}, ${v} priority votes`);
   el.innerHTML = `<div class="t">${c.risk_flag?'<span class="risk" title="Risk / regulatory">⚑ </span>':""}${c.sop_ref?`<span class="r">${esc(c.sop_ref)}</span>`:""}${esc(c.title)}</div>
-    <div class="m">${c.cadence?`<span title="How often">⟳ ${esc(CAD[c.cadence])}</span>`:""}
+    <div class="m">${c.flagged?'<span title="Flagged to discuss">🚩</span>':""}${c.color&&c.color!=="yellow"?`<span title="${esc(colorLabel(c.color))}"><span class="dot" style="background:${COL[c.color][3]}"></span>${esc(colorLabel(c.color))}</span>`:""}${c.cadence?`<span title="How often">⟳ ${esc(CAD[c.cadence])}</span>`:""}
     ${c.owner?`<span title="Card owner">👤 ${esc(c.owner)}</span>`:""}
     ${v?`<span title="Priority votes">▲ ${v}</span>`:""}${m?`<span title="Comments">💬 ${m}</span>`:""}${l?`<span title="Linked cards">🔗 ${l}</span>`:""}
     ${c.is_seed?`<span class="seed" title="Seeded by the studio. Not yet touched by the team">${c.status==="missing"?"suggested":"from v0.1"}</span>`:""}</div>`;
@@ -507,35 +539,129 @@ function render(){
   const I = idx();
   renderMeters(); renderFilters();
   const ideas = S.board.cards.filter(c=>!c.function_id);
+  { const sel=$("ideaNewColor"), v=sel.value||"yellow"; fillSelect(sel, COLORS.map(k=>[k[0], "New: "+colorLabel(k[0])])); sel.value=v; }
   $("ideaCount").textContent = ideas.length ? ideas.length : "";
   if (S.view === "grid") renderGrid(I); else if (S.view === "list") renderList(I); else renderIdeas(I, ideas);
 }
+function colorLabel(k){ const l = (S.board.color_labels||{})[k]; return l ? l : COL[k][1]; }
+function ideasBusy(){ const a = document.activeElement; return S.dragging || (a && $("ideasList").contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
+function renderIdeaBar(ideas){
+  const counts = {}; ideas.forEach(c=>{ counts[c.color||"yellow"]=(counts[c.color||"yellow"]||0)+1; });
+  const flagged = ideas.filter(c=>c.flagged).length;
+  const bar = $("ideaBar");
+  bar.innerHTML = COLORS.map(([k,,bg,bd])=>`<span class="ckey" role="button" tabindex="0" data-c="${k}" aria-pressed="${S.ideaColor===k}" title="Show only ${esc(colorLabel(k))}">
+      <span class="sw" style="background:${bg};border-color:${bd}"></span>${esc(colorLabel(k))} <span class="who">${counts[k]||0}</span>
+      ${S.role==="edit"?`<button class="ed" type="button" data-l="${k}" aria-label="Rename ${esc(colorLabel(k))}">✎</button>`:""}</span>`).join("")
+    + `<span class="ckey" role="button" tabindex="0" data-f="1" aria-pressed="${S.ideaFlagOnly}">🚩 Flagged <span class="who">${flagged}</span></span>`
+    + (S.role==="edit" ? `<span style="margin-left:auto"></span><button class="btn small" type="button" id="tidyBtn" title="Arrange notes into rows by color">Tidy up</button>` : "");
+  bar.querySelectorAll("[data-c]").forEach(el=>{ const go=()=>{ S.ideaColor = S.ideaColor===el.dataset.c ? "" : el.dataset.c; render(); };
+    el.addEventListener("click", e=>{ if (!e.target.closest("[data-l]")) go(); }); el.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); }}); });
+  bar.querySelector("[data-f]").addEventListener("click", ()=>{ S.ideaFlagOnly=!S.ideaFlagOnly; render(); });
+  bar.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click", e=>{ e.stopPropagation();
+    const k=b.dataset.l, v=window.prompt(`Label for ${COL[k][1].toLowerCase()} notes (e.g., "HealthStream"). Leave blank to clear.`, (S.board.color_labels||{})[k]||"");
+    if (v!==null) act(()=>W("sop_set_color_label",{p_color:k,p_label:v}),"Color key updated"); }));
+  const t = $("tidyBtn"); if (t) t.addEventListener("click", tidyIdeas);
+}
 function renderIdeas(I, ideas){
   $("ideaComposer").classList.toggle("hidden", S.role !== "edit");
+  renderIdeaBar(ideas);
+  if (ideasBusy()) { S.pendingIdeas = true; return; }
+  S.pendingIdeas = false;
   const wrap = $("ideasList"); wrap.innerHTML = "";
-  if (!ideas.length) { wrap.innerHTML = `<p class="empty-note">No unsorted ideas. ${S.role==="edit"?"Type one above.":""}</p>`; return; }
+  if (!ideas.length) { wrap.style.height = "auto"; wrap.innerHTML = `<p class="empty-note" style="padding:14px">No unsorted ideas. ${S.role==="edit"?"Type one above.":""}</p>`; return; }
   const secOpts = S.board.functions.map(f=>`<option value="${f.id}">${esc(f.ref)} · ${esc(f.name)}</option>`).join("");
-  const active = filtersActive();
-  ideas.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at)).forEach(c=>{
-    const v=(I.votes[c.id]||[]).length, m=(I.comments[c.id]||[]).length;
-    const el = document.createElement("div"); el.className = "idea" + (active && !matches(c) ? " dim" : "");
+  const active = filtersActive() || S.ideaColor || S.ideaFlagOnly;
+  const els = [];
+  ideas.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(c=>{
+    const v=(I.votes[c.id]||[]).length, cm=I.comments[c.id]||[], col = COL[c.color||"yellow"];
+    const el = document.createElement("div"); el.className = "idea"; el.dataset.id = c.id;
+    const hide = active && (!matches(c) || (S.ideaColor && (c.color||"yellow")!==S.ideaColor) || (S.ideaFlagOnly && !c.flagged));
+    if (hide) el.classList.add("dim");
+    el.style.background = col[2]; el.style.borderColor = col[3];
     const full = c.description && c.description.length > c.title.length ? c.description : c.title;
-    el.innerHTML = `<div class="txt" role="button" tabindex="0" title="Open">${c.risk_flag?'<span class="risk">⚑ </span>':""}${esc(full)}</div>
-      <div class="by">${esc(c.created_by)} · ${fmtWhen(c.created_at)}${v?` · ▲ ${v}`:""}${m?` · 💬 ${m}`:""}</div>
-      ${S.role==="edit"?`<div class="acts"><label class="sr" for="sort-${c.id}">Sort into section</label><select id="sort-${c.id}"><option value="">Sort into section…</option>${secOpts}</select>
-        <button class="btn small" type="button" data-open>Open</button><button class="btn small danger" type="button" data-del aria-label="Delete idea">✕</button></div>`:""}`;
+    const ed = S.role==="edit";
+    el.innerHTML = `<div class="itop"><span class="grip" aria-hidden="true">⋮⋮</span>
+        <button class="flag ${c.flagged?"on":""}" type="button" ${ed?"":"disabled"} aria-pressed="${!!c.flagged}" aria-label="${c.flagged?"Unflag":"Flag to discuss"}" title="${c.flagged?"Flagged to discuss":"Flag to discuss"}">🚩</button></div>
+      <div class="txt" role="button" tabindex="0" title="Open details">${c.risk_flag?'<span class="risk">⚑ </span>':""}${esc(full)}</div>
+      <div class="by">${esc(c.created_by)} · ${fmtWhen(c.created_at)}${v?` · ▲ ${v}`:""}</div>
+      ${cm.length?`<div class="qn">${cm.slice(-2).map(m=>`<div><b>${esc(m.author.split(" ")[0])}:</b> ${esc(m.body)}</div>`).join("")}${cm.length>2?`<span class="more" role="button" tabindex="0">+${cm.length-2} more</span>`:""}</div>`:""}
+      ${ed?`<label class="sr" for="qn-${c.id}">Quick note</label><input class="quick" id="qn-${c.id}" type="text" maxlength="3000" placeholder="Quick note… (Enter)">
+      <div class="acts"><span class="dots">${COLORS.map(([k,n,bg])=>`<button type="button" data-col="${k}" style="background:${bg}" aria-pressed="${(c.color||"yellow")===k}" aria-label="${esc(colorLabel(k))}" title="${esc(colorLabel(k))}"></button>`).join("")}</span>
+        <button class="btn small" type="button" data-open>Open</button><button class="btn small danger" type="button" data-del aria-label="Delete idea">✕</button></div>
+      <label class="sr" for="sort-${c.id}">Sort into section</label><select id="sort-${c.id}"><option value="">Sort into section…</option>${secOpts}</select>`:""}`;
     const open = ()=>openCard(c.id);
-    el.querySelector(".txt").addEventListener("click", open);
+    el.querySelector(".txt").addEventListener("click", ()=>{ if (!el._moved) open(); });
     el.querySelector(".txt").addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); }});
-    if (S.role==="edit") {
+    const more = el.querySelector(".more"); if (more) more.addEventListener("click", open);
+    if (ed) {
+      el.querySelector(".flag").addEventListener("click", ()=>act(()=>W("sop_style_card",{p_id:c.id,p_flagged:!c.flagged}), c.flagged?"Unflagged":"Flagged to discuss"));
+      el.querySelectorAll("[data-col]").forEach(b=>b.addEventListener("click", ()=>{ if ((c.color||"yellow")!==b.dataset.col) act(()=>W("sop_style_card",{p_id:c.id,p_color:b.dataset.col})); }));
+      const q = el.querySelector("input.quick");
+      q.addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.isComposing){ e.preventDefault(); const t=q.value.trim(); if (!t) return;
+        q.blur(); act(()=>W("sop_add_comment",{p_card:c.id,p_body:t}),"Note added"); }});
       el.querySelector("[data-open]").addEventListener("click", open);
       el.querySelector("select").addEventListener("change", e=>{ const fid=e.target.value; if (!fid) return;
         const f=I.fnById[fid]; act(()=>W("sop_move_card",{p_id:c.id,p_function:fid,p_status:c.status||"missing"}), `Sorted into ${f.ref} ${f.name}. Find it under "Missing from v0.1"`); });
       el.querySelector("[data-del]").addEventListener("click", ()=>{ if (window.confirm("Delete this idea? It goes to Trash and can be restored.")) act(()=>W("sop_delete_card",{p_id:c.id}),"Idea moved to Trash"); });
+      enableDrag(el, c);
     }
-    wrap.appendChild(el);
+    wrap.appendChild(el); els.push([el,c]);
+  });
+  layoutIdeas(els);
+}
+function layoutIdeas(els){
+  const wrap = $("ideasList");
+  if (window.matchMedia("(max-width:700px)").matches) { wrap.style.height="auto"; return; }
+  const width = Math.max(NOTE_W + 2*GAP, $("ideaCanvas").clientWidth - 2);
+  let bottom = 0;
+  els.forEach(([el,c])=>{ if (c.pos_x!=null && c.pos_y!=null) { el.style.left=c.pos_x+"px"; el.style.top=c.pos_y+"px"; bottom=Math.max(bottom, c.pos_y+el.offsetHeight); } });
+  // unplaced notes flow in rows below the placed ones
+  const perRow = Math.max(1, Math.floor((width-GAP)/(NOTE_W+GAP)));
+  let x=GAP, y = bottom ? bottom + GAP*2 : GAP, rowH=0, i=0;
+  els.forEach(([el,c])=>{ if (c.pos_x!=null && c.pos_y!=null) return;
+    if (i && i%perRow===0) { x=GAP; y+=rowH+GAP; rowH=0; }
+    el.style.left=x+"px"; el.style.top=y+"px"; rowH=Math.max(rowH, el.offsetHeight); x+=NOTE_W+GAP; i++; });
+  let maxB = 0, maxR = 0; els.forEach(([el])=>{ maxB=Math.max(maxB, el.offsetTop+el.offsetHeight); maxR=Math.max(maxR, el.offsetLeft+el.offsetWidth); });
+  wrap.style.height = Math.max(520, maxB + 60) + "px"; wrap.style.width = Math.max(width, maxR + GAP) + "px";
+}
+function enableDrag(el, c){
+  el.addEventListener("pointerdown", e=>{
+    if (e.button!==0 || e.target.closest("input,select,button,.more") || window.matchMedia("(max-width:700px)").matches) return;
+    const sx=e.clientX, sy=e.clientY, ox=el.offsetLeft, oy=el.offsetTop; el._moved=false;
+    const move = ev=>{ const dx=ev.clientX-sx, dy=ev.clientY-sy;
+      if (!el._moved && Math.hypot(dx,dy) < 5) return;
+      if (!el._moved) { el._moved=true; S.dragging=true; el.classList.add("dragging"); try { el.setPointerCapture(e.pointerId); } catch {} }
+      el.style.left=Math.max(0,ox+dx)+"px"; el.style.top=Math.max(0,oy+dy)+"px"; };
+    const up = ()=>{ el.removeEventListener("pointermove",move); el.removeEventListener("pointerup",up); el.removeEventListener("pointercancel",up);
+      if (!el._moved) return;
+      el.classList.remove("dragging"); S.dragging=false;
+      const x=Math.round(el.offsetLeft), y=Math.round(el.offsetTop);
+      c.pos_x=x; c.pos_y=y;
+      // also pin any other unplaced notes where they are now, so the layout doesn't jump
+      const pins=[{id:c.id,x,y}];
+      [...$("ideasList").children].forEach(n=>{ const cc=S.board.cards.find(k=>k.id===n.dataset.id); if (cc && cc.id!==c.id && (cc.pos_x==null||cc.pos_y==null)) { cc.pos_x=n.offsetLeft; cc.pos_y=n.offsetTop; pins.push({id:cc.id,x:cc.pos_x,y:cc.pos_y}); } });
+      W("sop_place_cards",{p_items:pins, p_summary: pins.length>1 ? null : null}).then(()=>refresh(true)).catch(err=>toast(err.message,true));
+      setTimeout(()=>{ el._moved=false; }, 0);
+    };
+    el.addEventListener("pointermove",move); el.addEventListener("pointerup",up); el.addEventListener("pointercancel",up);
   });
 }
+function tidyIdeas(){
+  const notes = [...$("ideasList").children].filter(n=>n.dataset.id);
+  if (!notes.length) return;
+  const width = Math.max(NOTE_W + 2*GAP, $("ideaCanvas").clientWidth - 2), perRow = Math.max(1, Math.floor((width-GAP)/(NOTE_W+GAP)));
+  const byId = Object.fromEntries(S.board.cards.map(c=>[c.id,c]));
+  const order = COLORS.map(c=>c[0]); let y = GAP; const items = [];
+  order.forEach(k=>{
+    const group = notes.filter(n=>(byId[n.dataset.id].color||"yellow")===k).sort((a,b)=>(byId[b.dataset.id].flagged-byId[a.dataset.id].flagged)||byId[a.dataset.id].created_at.localeCompare(byId[b.dataset.id].created_at));
+    if (!group.length) return;
+    let x=GAP, rowH=0;
+    group.forEach((n,i)=>{ if (i && i%perRow===0){ x=GAP; y+=rowH+GAP; rowH=0; } items.push({id:n.dataset.id,x,y}); rowH=Math.max(rowH,n.offsetHeight); x+=NOTE_W+GAP; });
+    y += rowH + GAP*2.5;
+  });
+  act(()=>W("sop_place_cards",{p_items:items,p_summary:`Tidied the Ideas board (${items.length} notes by color)`}), "Tidied by color");
+}
+$("ideasList").addEventListener("focusout", ()=>setTimeout(()=>{ if (S.pendingIdeas && !ideasBusy()) render(); }, 50));
 function ideaChunks(text, split){
   const clean = t => t.replace(/^\s*(?:[-*•▪◦]|\d+[.)])\s+/, "").trim();
   return (split ? text.split(/\r?\n/) : [text]).map(split ? clean : (t=>t.trim())).filter(Boolean);
@@ -547,13 +673,15 @@ async function addIdeas(){
   try {
     for (const t of chunks) {
       const title = t.length > 200 ? t.slice(0, 197).replace(/\s+\S*$/, "") + "…" : t;
-      await W("sop_save_card", { p_card: { title, description: t.length > 200 ? t : "", function_id: "", status: "missing" } }); ok++;
+      const id = await W("sop_save_card", { p_card: { title, description: t.length > 200 ? t : "", function_id: "", status: "missing" } }); ok++;
+      const nc = $("ideaNewColor").value; if (nc && nc !== "yellow") await W("sop_style_card", { p_id:id, p_color:nc });
     }
     box.value = ""; toast(ok === 1 ? "Idea added" : `${ok} ideas added`);
   } catch(e){ toast((ok?`${ok} added, then: `:"") + e.message, true); if (e.code==="28000"||e.code==="22023") logout(); }
   finally { S.busy = false; await refresh(true); box.focus(); }
 }
 $("ideaAdd").addEventListener("click", addIdeas);
+let _rz; window.addEventListener("resize", ()=>{ clearTimeout(_rz); _rz=setTimeout(()=>{ if (S.view==="ideas" && S.board && !ideasBusy()) render(); }, 200); });
 $("ideaTxt").addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); addIdeas(); } });
 
 /* ---------- data ---------- */
@@ -599,6 +727,8 @@ function openCard(id, preset){
   memberOptions($("cOwner"), c ? c.owner : "", "No owner yet");
   $("cTags").value = c ? (c.tags||[]).join(", ") : "";
   $("cRisk").checked = c ? !!c.risk_flag : false;
+  fillSelect($("cColor"), COLORS.map(k=>[k[0], colorLabel(k[0])])); $("cColor").value = c ? (c.color||"yellow") : ($("ideaNewColor").value||"yellow");
+  $("cFlag").checked = c ? !!c.flagged : false;
   $("cRoles").innerHTML = ROLES.map((r,i)=>`<label><input type="checkbox" value="${esc(r)}" id="role${i}" ${c && (c.anpd_roles||[]).includes(r) ? "checked":""}> ${esc(r)}</label>`).join("");
   $("cMeta").textContent = c ? `Added by ${c.created_by} · ${fmtDate(c.created_at)} · last edit ${c.updated_by} ${fmtWhen(c.updated_at)}` : "";
   $("cardForm").querySelectorAll("input,textarea,select").forEach(el=>{ if (!["cLinkQ","cMergeQ","cCommentTxt"].includes(el.id)) el.disabled = ro; });
@@ -679,7 +809,10 @@ $("cSave").addEventListener("click", async ()=>{
     tags: $("cTags").value.split(",").map(s=>s.trim()).filter(Boolean),
     anpd_roles: [...$("cRoles").querySelectorAll("input:checked")].map(i=>i.value) };
   if (S.openCard) card.id = S.openCard;
-  try { await act(()=>W("sop_save_card",{p_card:card}), S.openCard?"Saved":"Added"); $("cardDlg").close(); } catch {}
+  const prev = S.openCard ? idx().cardById[S.openCard] : null, color = $("cColor").value, flagged = $("cFlag").checked;
+  try { await act(async ()=>{ const id = await W("sop_save_card",{p_card:card});
+      if (!prev || (prev.color||"yellow")!==color || !!prev.flagged!==flagged) await W("sop_style_card",{p_id:id,p_color:color,p_flagged:flagged}); return id; }, S.openCard?"Saved":"Added");
+    $("cardDlg").close(); } catch {}
 });
 $("cDelete").addEventListener("click", ()=>{
   const c = idx().cardById[S.openCard]; if (!c) return;
@@ -740,7 +873,7 @@ async function renderTeam(){
 }
 $("helpBtn").addEventListener("click", ()=>openPanel("How this board works", `
   <p style="margin-top:0"><b>What we're doing:</b> checking the NPDNE SOP Manual v0.1 against how each of us actually works, until every subsection is <b>Agreed</b>.</p>
-  <p><b>💡 Ideas</b> is the brain-dump space: type or paste anything, with no section or stage needed. Sort each idea into a section when you're ready (it lands in "Missing from v0.1"). Ideas don't count toward progress.</p>
+  <p><b>💡 Ideas</b> is the brain-dump space: type or paste anything, with no section or stage needed. Sort each idea into a section when you're ready (it lands in "Missing from v0.1"). Ideas don't count toward progress. Drag notes to cluster them, color-code them (click ✎ on the color key to name a color, e.g. "HealthStream"), 🚩 flag ones to discuss, and type quick notes right on the sticky. <b>Tidy up</b> lines everything up by color.</p>
   <p><b>Rows</b> are manual sections (Front matter, §1–§12, Appendices). <b>Columns</b> are review stages. Drag a card right as it moves along:</p>
   <ul>
     <li><b style="color:var(--s-missing)">Missing from v0.1</b>: something we do that the manual doesn't cover. Add these freely.</li>
@@ -922,6 +1055,7 @@ $("vList").addEventListener("click", ()=>setView("list"));
 ["fQ","fStatus","fCad","fRole","fOwner","fRisk","fMine"].forEach(id=>$(id).addEventListener(id==="fQ"?"input":"change", render));
 fillSelect($("fStatus"), [["","All stages"], ...STAGES.map(s=>[s[0],s[1]])]);
 fillSelect($("fCad"), [["","Any frequency"], ...CADENCES, ["__none","Frequency not set"]]);
+fillSelect($("ideaNewColor"), COLORS.map(k=>[k[0], "New: "+k[1]]));
 fillSelect($("fRole"), [["","All ANPD roles"], ...ROLES.map(r=>[r,r])]);
 renderLegend();
 
